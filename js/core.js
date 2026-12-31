@@ -12,18 +12,55 @@ const LEVELS=[null,
 
 /* ---------- 進度 ---------- */
 const KEY='english-notebook-v1';
-const blank=()=>({v:1,set:{level:0,rate:.9,voice:'',daily:10},w:{},done:{},log:{},draft:{}});
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000'},w:{},done:{},log:{},peers:{},mock:[],draft:{}});
+/* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
+function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S={...blank(),...o,set:{...blank().set,...o.set}}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S={...blank(),...o,id:o.id||legacyId(o.log),set:{...blank().set,...o.set}}}catch(e){}
 let saveWarned=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('瀏覽器無法儲存進度，請檢查是否使用無痕模式')}}}
+function save(){saveLocal();if(typeof Sync!=='undefined')Sync.changed()}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('瀏覽器無法儲存進度，請檢查是否使用無痕模式')}}}
 const dayNum=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
 const today=()=>dayNum();
 const level=()=>S.set.level||1;
 function logDay(){return S.log[today()]??={a:0,c:0,k:{}}}
 function logAnswer(kind,ok){const l=logDay();l.a++;if(ok)l.c++;l.k[kind]=(l.k[kind]||0)+1;save()}
 function markDone(key,score,kind){const o=S.done[key];S.done[key]={s:Math.max(score,o?.s||0),t:today()};if(kind){const l=logDay();l.k[kind+'!']=1}save()}
-function streak(){let d=today(),n=0;if(!S.log[d]?.a)d--;while(S.log[d]?.a){n++;d--}return n}
+/* 某一天所有裝置加總 */
+function dayAll(d){const o={a:0,c:0,k:{}};for(const g of [S.log,...Object.values(S.peers)]){const l=g[d];if(!l)continue;o.a+=l.a;o.c+=l.c;for(const k in l.k)o.k[k]=(o.k[k]||0)+l.k[k]}return o}
+/* 每日單字目標：沒設定時等於每次學的字數 */
+const goal=()=>S.set.goal||S.set.daily, newToday=()=>dayAll(today()).k.new||0;
+const allDays=()=>[...new Set([S.log,...Object.values(S.peers)].flatMap(g=>Object.keys(g)))];
+function streak(){let d=today(),n=0;if(!dayAll(d).a)d--;while(dayAll(d).a){n++;d--}return n}
+
+/* ---------- 外來進度（匯入檔、雲端檔）一律重建成已知格式，不認得的內容全部丟掉 ---------- */
+function cleanProgress(o){
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null,int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,each=(x,n,f)=>{for(const [k,v] of Object.entries(obj(x)||{}).slice(0,n))if(!(k in {}))f(k,v)};
+  if(!obj(o)||o.v!==1||!obj(o.w)||!obj(o.log))return null;
+  const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
+  if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
+  each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
+  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-z]\d{1,4})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
+  const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,40,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
+  r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
+  each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
+  if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
+  each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
+  return r}
+/* 匯入：換一個新代號，檔案原本的練習量歸在原裝置名下 */
+function importProgress(o){const r=cleanProgress(o);if(!r)return null;if(Object.keys(r.log).length)r.peers[r.id]=r.log;r.log={};r.id=newId();return r}
+const mergeLog=(a,b)=>{for(const d in b){const x=a[d],y=b[d];if(!x||y.a>x.a)a[d]={a:y.a,c:y.c,k:{...y.k}};if(x)for(const k in x.k)a[d].k[k]=Math.max(a[d].k[k]||0,x.k[k])}};
+/* 把已檢查過的雲端進度併入目前進度；同一份併幾次結果都一樣 */
+function mergeProgress(r){
+  if(!S.set.level)S.set.level=r.set.level;
+  for(const k in r.w){const x=Object.hasOwn(S.w,k)?S.w[k]:null,y=r.w[k],n=x?x[2]+x[3]:-1,m=y[2]+y[3];if(!x||m>n||(m===n&&(y[1]>x[1]||(y[1]===x[1]&&y[0]>x[0]))))S.w[k]=[...y]}
+  for(const k in r.done){const x=S.done[k],y=r.done[k];S.done[k]={s:Math.max(x?.s||0,y.s),t:Math.max(x?.t||0,y.t)}}
+  for(const [id,g] of [[r.id,r.log],...Object.entries(r.peers)]){if(!Object.keys(g).length)continue;mergeLog(id===S.id?S.log:S.peers[id]??={},g)}
+  const m=new Map([...(S.mock||[]),...r.mock].map(x=>[x.t,x]));S.mock=[...m.values()].sort((a,b)=>a.t-b.t).slice(-200)}
+/* 要上傳的內容：只有學習進度，沒有草稿和語音設定 */
+function cloudCopy(p=S){const peers={...p.peers};const own=Object.fromEntries(Object.entries(p.log).filter(([,l])=>l.a||Object.keys(l.k).length));if(Object.keys(own).length)peers[p.id]=own;return {v:1,set:{level:p.set.level},w:p.w,done:p.done,log:{},peers,mock:p.mock||[]}}
 
 /* ---------- 間隔複習：答對就拉長間隔，答錯重來 ---------- */
 const GAP=[0,1,3,7,14,30,60,120];
@@ -32,7 +69,7 @@ const boxOf=i=>st(i)?.[0]||0;
 /* 錯過兩次以上、還沒熟練的字，錯越多排越前面 */
 const weak=()=>Object.entries(S.w).filter(([w,r])=>r[3]>=2&&r[0]<5&&IDX.has(w)).sort((a,b)=>b[1][3]-a[1][3]).map(([w])=>IDX.get(w));
 function grade(i,ok){const w=DB.W[i][0],r=S.w[w]||[0,0,0,0],t=today();
-  if(!r[0])r[0]=1,r[1]=t+1;
+  if(!r[0]){r[0]=1;r[1]=t+1;const k=logDay().k;k.new=(k.new||0)+1}
   else if(ok&&r[1]<=t){r[0]=Math.min(7,r[0]+1);r[1]=t+GAP[r[0]]}
   else if(!ok){r[0]=1;r[1]=t+1}
   r[ok?2:3]++;S.w[w]=r;save()}
@@ -57,6 +94,9 @@ function find(t){t=t.toLowerCase().replace(/’/g,"'");if(IRR[t])return FORMS.ge
   for(const x of c)if(x.length>1&&FORMS.has(x))return FORMS.get(x)}
 /* 英文逐字包成可點查的 span */
 function en(t){return String(t).split(/([A-Za-z][A-Za-z'’\-]*|___)/).map((p,i)=>i%2?(p==='___'?'<span class="blank" aria-label="空格"></span>':`<span class="w">${esc(p)}</span>`):esc(p)).join('')}
+/* 字首字根字尾：單字 → 拆解、所屬家族 */
+const PARTS=new Map(),FAM=new Map();ROOTS.forEach((r,k)=>r.w.forEach(([w,p])=>{if(p&&!PARTS.has(w))PARTS.set(w,p);if(!FAM.has(w))FAM.set(w,k)}));
+const parts=w=>PARTS.has(w)?`<p class="parts" aria-label="單字拆解">${PARTS.get(w).map(([t,m,r])=>`<span class="${r?'r':''}"><b lang="en">${esc(t)}</b><small>${esc(m)}</small></span>`).join('<i>+</i>')}</p>`:'';
 const g1=i=>DB.W[i][2].split('　')[0];
 
 /* ---------- 語音 ---------- */
