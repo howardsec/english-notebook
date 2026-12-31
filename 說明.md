@@ -2,7 +2,7 @@
 
 ## 開啟方式
 
-用 Chrome 開啟 `index.html`（在 Finder 點兩下，或拖進 Chrome 視窗）。不需要安裝，單字、文法、聽力、閱讀、寫作都能離線使用。
+手機或電腦直接開啟 https://howardsec.github.io/english-notebook/ 。也可以下載後用 Chrome 開啟 `index.html`。不需要安裝，單字、文法、聽力、閱讀、寫作都能離線使用。
 
 - 口說的「開始說」會用到瀏覽器的語音辨識。Chrome 需要網路，聲音會傳到 Google 處理。不想傳送時，改用「錄音自己聽」。
 - 朗讀使用電腦內建的英文語音，可在「我的紀錄」更換語音和速度。
@@ -43,7 +43,7 @@
 - `data/words.js` 單字與例句
 - `data/grammar.js` 文法課
 - `data/sounds.js` 發音
-- `data/skills.js` 聽說讀寫教材與模擬題
+- `data/skills.js`、`data/more.js` 聽說讀寫教材與模擬題（新增的教材請加在 `more.js` 最後，已完成紀錄才不會錯位）
 - `js/core.js` 進度、複習排程、語音、比對
 - `js/app.js` 畫面與練習流程
 

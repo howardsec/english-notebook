@@ -204,3 +204,5 @@ textarea{min-height:110px;line-height:1.7;font-size:18px}
   #toast{bottom:calc(88px + env(safe-area-inset-bottom));width:max-content}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var(--green)}
+.res td{border-bottom:1px solid var(--rule);padding:10px 0;white-space:nowrap;font-size:15px}.res td:last-child{text-align:right;font-weight:600}

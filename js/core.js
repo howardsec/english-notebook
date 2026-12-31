@@ -29,6 +29,8 @@ function streak(){let d=today(),n=0;if(!S.log[d]?.a)d--;while(S.log[d]?.a){n++;d
 const GAP=[0,1,3,7,14,30,60,120];
 const st=i=>S.w[DB.W[i][0]];
 const boxOf=i=>st(i)?.[0]||0;
+/* 錯過兩次以上、還沒熟練的字，錯越多排越前面 */
+const weak=()=>Object.entries(S.w).filter(([w,r])=>r[3]>=2&&r[0]<5&&IDX.has(w)).sort((a,b)=>b[1][3]-a[1][3]).map(([w])=>IDX.get(w));
 function grade(i,ok){const w=DB.W[i][0],r=S.w[w]||[0,0,0,0],t=today();
   if(!r[0])r[0]=1,r[1]=t+1;
   else if(ok&&r[1]<=t){r[0]=Math.min(7,r[0]+1);r[1]=t+GAP[r[0]]}
@@ -49,7 +51,7 @@ const nextUnit=l=>{const k=UNITS[l].findIndex(u=>u.ids.some(i=>!boxOf(i)));retur
 
 /* ---------- 查字 ---------- */
 const FORMS=new Map();DB.W.forEach((w,i)=>FORMS.set(w[0].toLowerCase(),i));DB.W.forEach((w,i)=>w[4]&&w[4].split(' ').forEach(f=>FORMS.has(f)||FORMS.set(f,i)));
-const IRR={am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',me:'i',him:'he',them:'they',us:'we',an:'a',has:'have',had:'have',did:'do',does:'do',done:'do',mine:'my',yours:'your',hers:'her',ours:'our',theirs:'their',"don't":'do',"doesn't":'do',"didn't":'do',"can't":'can',"won't":'will',"isn't":'be',"aren't":'be',"i'm":'i',"i'd":'i',"i'll":'i',"i've":'i',"it's":'it',"let's":'let'};
+const IRR={cannot:'can',dozens:'dozen',am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',me:'i',him:'he',them:'they',us:'we',an:'a',has:'have',had:'have',did:'do',does:'do',done:'do',mine:'my',yours:'your',hers:'her',ours:'our',theirs:'their',"don't":'do',"doesn't":'do',"didn't":'do',"can't":'can',"won't":'will',"isn't":'be',"aren't":'be',"i'm":'i',"i'd":'i',"i'll":'i',"i've":'i',"it's":'it',"let's":'let'};
 function find(t){t=t.toLowerCase().replace(/’/g,"'");if(IRR[t])return FORMS.get(IRR[t]);if(FORMS.has(t))return FORMS.get(t);
   const b=t.replace(/'s$|s'$/,'');const c=[b,b.replace(/s$/,''),b.replace(/es$/,''),b.replace(/ies$/,'y'),b.replace(/ed$/,''),b.replace(/d$/,''),b.replace(/ied$/,'y'),b.replace(/ing$/,''),b.replace(/ing$/,'e'),b.replace(/er$/,''),b.replace(/r$/,''),b.replace(/est$/,''),b.replace(/ly$/,''),b.replace(/^(re|un)/,'')];
   for(const x of c)if(x.length>1&&FORMS.has(x))return FORMS.get(x)}
@@ -77,6 +79,9 @@ function say(lines,rate=1,onLine,onEnd){
   let k=0;const go=()=>{if(tk!==sayToken)return;if(k>=parts.length){onEnd&&onEnd();return}const[w,t,i]=parts[k++];const u=new SpeechSynthesisUtterance(t);const v=voice(w);if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=S.set.rate*rate;if(w&&v===voice(0))u.pitch=.75;
     onLine&&onLine(i);u.onend=()=>setTimeout(go,60);u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted'&&tk===sayToken&&k===1)toast('無法播放語音，請確認音量或換一個語音')};window.__u=u;speechSynthesis.speak(u)};
   setTimeout(go,30)}
+const zhVoice=()=>speechSynthesis.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));
+/* 依序播放一段，zh=true 時用中文語音；沒有中文語音就停留片刻 */
+function sayOne(t,zh){return new Promise(res=>{const tk=sayToken,v=zh?zhVoice():voice(0);if(!window.speechSynthesis||(zh&&!v))return setTimeout(res,1200);const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?.lang||(zh?'zh-TW':'en-US');u.rate=zh?1:S.set.rate;let ok=false;const end=()=>{if(!ok){ok=true;res(tk===sayToken)}};u.onend=end;u.onerror=end;window.__u=u;speechSynthesis.speak(u);setTimeout(end,3000+t.length*(zh?450:160))})}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* 回傳 {stop}；cb({text}|{error}) */
 function listen(cb){const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;r.continuous=false;let got=false;
