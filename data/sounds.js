@@ -1,0 +1,13 @@
+// 字母與發音。例字會由瀏覽器語音朗讀
+window.LETTERS="Aa apple 蘋果|Bb ball 球|Cc cat 貓|Dd dog 狗|Ee egg 蛋|Ff fish 魚|Gg girl 女孩|Hh hat 帽子|Ii ink 墨水|Jj juice 果汁|Kk king 國王|Ll lion 獅子|Mm moon 月亮|Nn nose 鼻子|Oo octopus 章魚|Pp pen 筆|Qq queen 女王|Rr rabbit 兔子|Ss sun 太陽|Tt tiger 老虎|Uu umbrella 雨傘|Vv violin 小提琴|Ww water 水|Xx box 箱子|Yy yellow 黃色|Zz zoo 動物園".split("|").map(s=>s.split(" "));
+// [KK, 拼法, 例字, 發音提示]
+window.SOUNDS=[
+{t:"短母音",n:"母音夾在兩個子音中間時，多半發短音。",s:[["æ","a","cat map bag","嘴巴張大往兩邊拉，像誇張的「ㄝ」。"],["ɛ","e","bed pen red","接近「ㄝ」，嘴形比 æ 小。"],["ɪ","i","sit big pig","短促放鬆，介於「ㄧ」和「ㄝ」之間。"],["ɑ","o","hot box dog","嘴巴張開發「ㄚ」。"],["ʌ","u","cup bus sun","短促的「ㄜ」與「ㄚ」之間。"]]},
+{t:"長母音與字尾 e",n:"「母音 + 子音 + e」時，字尾 e 不發音，前面的母音唸字母本身的音。",s:[["e","a_e ai ay","cake rain day","由「ㄝ」滑到「ㄧ」。"],["i","ee ea e","see tea me","嘴角拉開的長「ㄧ」。"],["aɪ","i_e y igh","like my night","「ㄞ」。"],["o","o_e oa ow","home boat snow","「ㄡ」，嘴唇收圓。"],["ju","u_e ew","cute use few","「ㄧㄨ」。"]]},
+{t:"其他母音",n:"兩個母音字母在一起時，常發一個新的音。",s:[["u","oo ue","moon food blue","長的「ㄨ」，嘴唇收圓。"],["ʊ","oo u","book good put","短而放鬆的「ㄨ」。"],["ɔ","aw au al","saw autumn ball","嘴唇收圓的「ㄛ」。"],["aʊ","ou ow","house cow now","「ㄠ」。"],["ɔɪ","oi oy","oil boy toy","「ㄛ」滑到「ㄧ」。"],["ə","輕音節的母音","about banana sofa","最放鬆、最輕的「ㄜ」，英文最常見的音。"]]},
+{t:"母音加 r",n:"舌頭往後捲，中文使用者容易漏掉。",s:[["ɑr","ar","car star park","「ㄚ」再捲舌。"],["ɝ","er ir ur","her bird nurse","整個音都捲舌。"],["ɔr","or","corn short for","「ㄛ」再捲舌。"],["ɛr","air are","chair hair care","「ㄝ」再捲舌。"]]},
+{t:"容易混淆的子音",n:"這些音中文沒有或不容易分辨，值得多練。",s:[["θ","th","think three bath","舌尖輕放在上下牙齒之間吹氣，不是「ㄙ」。"],["ð","th","this mother they","同樣的位置，但聲帶振動，不是「ㄌ」。"],["v","v","very five love","上排牙齒輕咬下唇並振動，不是「ㄨ」。"],["f","f ph","food phone laugh","上排牙齒輕咬下唇吹氣。"],["r","r wr","red write right","舌頭捲起但不碰上顎。"],["l","l","light leg call","舌尖頂住上排牙齒後面。字尾的 l 也要發。"],["z","z s","zoo music nose","像「ㄙ」但聲帶振動。"],["ʃ","sh","she fish shop","像「ㄒㄩ」，嘴唇噘起。"],["tʃ","ch tch","chair watch teach","像「ㄑㄩ」，短促有力。"],["dʒ","j g dge","job orange bridge","像「ㄐㄩ」，聲帶振動。"],["ŋ","ng nk","sing long bank","像「ㄥ」的鼻音結尾。"]]},
+{t:"字尾 -s 與 -ed 的唸法",n:"看前一個音是有聲還是無聲。",s:[["s","無聲子音 + s","books cats stops","p、t、k、f 後面唸 s。"],["z","有聲音 + s","dogs pens plays","其他多數情況唸 z。"],["ɪz","s sh ch x 後 + es","buses watches boxes","多一個音節。"],["t","無聲子音 + ed","worked washed stopped","唸 t，不增加音節。"],["d","有聲音 + ed","played opened called","唸 d，不增加音節。"],["ɪd","t d 後 + ed","wanted needed started","多一個音節。"]]}
+];
+// 容易聽錯的對比組
+window.PAIRS="ship sheep|sit seat|bed bad|pen pan|full fool|think sink|three tree|vest west|very berry|light right|long wrong|fan van|rice rise|cup cap|not note|live leave|desk disk|thin tin|collect correct|glass grass|hat hot|walk work|son song|age edge".split("|").map(s=>s.split(" "));

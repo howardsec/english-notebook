@@ -1,0 +1,108 @@
+/* 核心：進度儲存、間隔複習、字典查詢、語音、文字比對 */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const LEVELS=[null,
+ {n:'國小基礎',d:'從零開始，770 個生活單字',c:'#1d6b52',cefr:'約 A1'},
+ {n:'4000 單',d:'國中到高中常用字，累計 4000 字',c:'#2b6ca3',cefr:'約 A2 到 B1'},
+ {n:'8000 單',d:'高中到大學程度，累計 8000 字',c:'#8a4a86',cefr:'約 B1 到 B2'},
+ {n:'多益與商務',d:'多益高頻字與職場溝通',c:'#b5532a',cefr:'約 B2'},
+ {n:'托福進階',d:'學術閱讀與寫作字彙',c:'#3c4664',cefr:'約 C1'}];
+
+/* ---------- 進度 ---------- */
+const KEY='english-notebook-v1';
+const blank=()=>({v:1,set:{level:0,rate:.9,voice:'',daily:10},w:{},done:{},log:{},draft:{}});
+let S=blank();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S={...blank(),...o,set:{...blank().set,...o.set}}}catch(e){}
+let saveWarned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('瀏覽器無法儲存進度，請檢查是否使用無痕模式')}}}
+const dayNum=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+const today=()=>dayNum();
+const level=()=>S.set.level||1;
+function logDay(){return S.log[today()]??={a:0,c:0,k:{}}}
+function logAnswer(kind,ok){const l=logDay();l.a++;if(ok)l.c++;l.k[kind]=(l.k[kind]||0)+1;save()}
+function markDone(key,score,kind){const o=S.done[key];S.done[key]={s:Math.max(score,o?.s||0),t:today()};if(kind){const l=logDay();l.k[kind+'!']=1}save()}
+function streak(){let d=today(),n=0;if(!S.log[d]?.a)d--;while(S.log[d]?.a){n++;d--}return n}
+
+/* ---------- 間隔複習：答對就拉長間隔，答錯重來 ---------- */
+const GAP=[0,1,3,7,14,30,60,120];
+const st=i=>S.w[DB.W[i][0]];
+const boxOf=i=>st(i)?.[0]||0;
+function grade(i,ok){const w=DB.W[i][0],r=S.w[w]||[0,0,0,0],t=today();
+  if(!r[0])r[0]=1,r[1]=t+1;
+  else if(ok&&r[1]<=t){r[0]=Math.min(7,r[0]+1);r[1]=t+GAP[r[0]]}
+  else if(!ok){r[0]=1;r[1]=t+1}
+  r[ok?2:3]++;S.w[w]=r;save()}
+function setKnown(i){S.w[DB.W[i][0]]=[5,today()+GAP[5],1,0];save()}
+function addReview(i){if(!boxOf(i)){S.w[DB.W[i][0]]=[1,today(),0,0];save();return true}return false}
+const IDX=new Map(DB.W.map((w,i)=>[w[0],i]));
+function due(){const t=today();return Object.entries(S.w).filter(([w,r])=>r[0]&&r[1]<=t&&IDX.has(w)).sort((a,b)=>a[1][1]-b[1][1]).map(([w])=>IDX.get(w))}
+
+/* ---------- 單元 ---------- */
+const UNITS={};
+UNITS[1]=[];DB.S[1].forEach((ids,k)=>{const n=Math.ceil(ids.length/22),z=Math.ceil(ids.length/n);for(let j=0;j<n;j++)UNITS[1].push({name:DB.T[k]+(n>1?' '+(j+1):''),ids:ids.slice(j*z,(j+1)*z)})});
+for(const l of [2,3,4,5]){UNITS[l]=[];for(let j=0;j<DB.S[l].length;j+=20)UNITS[l].push({name:'第 '+(j/20+1)+' 單元',ids:DB.S[l].slice(j,j+20)})}
+const stageIds=l=>UNITS[l].flatMap(u=>u.ids);
+const learned=ids=>ids.filter(i=>boxOf(i)>0).length;
+const nextUnit=l=>{const k=UNITS[l].findIndex(u=>u.ids.some(i=>!boxOf(i)));return k<0?0:k};
+
+/* ---------- 查字 ---------- */
+const FORMS=new Map();DB.W.forEach((w,i)=>FORMS.set(w[0].toLowerCase(),i));DB.W.forEach((w,i)=>w[4]&&w[4].split(' ').forEach(f=>FORMS.has(f)||FORMS.set(f,i)));
+const IRR={am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',me:'i',him:'he',them:'they',us:'we',an:'a',has:'have',had:'have',did:'do',does:'do',done:'do',mine:'my',yours:'your',hers:'her',ours:'our',theirs:'their',"don't":'do',"doesn't":'do',"didn't":'do',"can't":'can',"won't":'will',"isn't":'be',"aren't":'be',"i'm":'i',"i'd":'i',"i'll":'i',"i've":'i',"it's":'it',"let's":'let'};
+function find(t){t=t.toLowerCase().replace(/’/g,"'");if(IRR[t])return FORMS.get(IRR[t]);if(FORMS.has(t))return FORMS.get(t);
+  const b=t.replace(/'s$|s'$/,'');const c=[b,b.replace(/s$/,''),b.replace(/es$/,''),b.replace(/ies$/,'y'),b.replace(/ed$/,''),b.replace(/d$/,''),b.replace(/ied$/,'y'),b.replace(/ing$/,''),b.replace(/ing$/,'e'),b.replace(/er$/,''),b.replace(/r$/,''),b.replace(/est$/,''),b.replace(/ly$/,''),b.replace(/^(re|un)/,'')];
+  for(const x of c)if(x.length>1&&FORMS.has(x))return FORMS.get(x)}
+/* 英文逐字包成可點查的 span */
+function en(t){return String(t).split(/([A-Za-z][A-Za-z'’\-]*|___)/).map((p,i)=>i%2?(p==='___'?'<span class="blank" aria-label="空格"></span>':`<span class="w">${esc(p)}</span>`):esc(p)).join('')}
+const g1=i=>DB.W[i][2].split('　')[0];
+
+/* ---------- 語音 ---------- */
+const NOVEL=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Hysterical|Deranged/;
+let VOICES=[];
+function loadVoices(){if(!window.speechSynthesis)return;VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!NOVEL.test(v.name)).sort((a,b)=>(/US/.test(b.lang)-/US/.test(a.lang))||a.name.localeCompare(b.name))}
+loadVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+function voice(n=0){const pick=VOICES.find(v=>v.name===S.set.voice)||VOICES.find(v=>/Google US|Samantha|Aria|Jenny/.test(v.name))||VOICES[0];if(!n)return pick;
+  return VOICES.find(v=>v!==pick&&/Google UK English Male|Daniel|Alex|Aaron|Guy|Tom|David/.test(v.name))||VOICES.find(v=>v!==pick)||pick}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+/* 手機要在第一次觸控時啟用朗讀，之後才能自動播放 */
+addEventListener('click',()=>{if(window.speechSynthesis&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}},{once:true,capture:true});
+let sayToken=0;
+function stopSay(){sayToken++;window.speechSynthesis?.cancel()}
+/* lines: 字串或 [[說話者, 文字], ...]；長句分段，避免 Chrome 中途停止 */
+function say(lines,rate=1,onLine,onEnd){
+  if(!window.speechSynthesis){toast('這個瀏覽器不支援語音朗讀');return}
+  stopSay();const tk=sayToken;const L=typeof lines==='string'?[[0,lines]]:lines;const parts=[];
+  L.forEach(([w,t],i)=>(String(t).match(/[^.!?]+[.!?]*["”]?\s*/g)||[t]).forEach(p=>p.trim()&&parts.push([w,p.trim(),i])));
+  let k=0;const go=()=>{if(tk!==sayToken)return;if(k>=parts.length){onEnd&&onEnd();return}const[w,t,i]=parts[k++];const u=new SpeechSynthesisUtterance(t);const v=voice(w);if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=S.set.rate*rate;if(w&&v===voice(0))u.pitch=.75;
+    onLine&&onLine(i);u.onend=()=>setTimeout(go,60);u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted'&&tk===sayToken&&k===1)toast('無法播放語音，請確認音量或換一個語音')};window.__u=u;speechSynthesis.speak(u)};
+  setTimeout(go,30)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* 回傳 {stop}；cb({text}|{error}) */
+function listen(cb){const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;r.continuous=false;let got=false;
+  r.onresult=e=>{got=true;cb({alts:[...e.results[0]].map(a=>a.transcript)})};
+  r.onerror=e=>{if(got)return;got=true;cb({error:({'not-allowed':'麥克風沒有開啟權限。請到瀏覽器的網站設定，允許使用麥克風。','service-not-allowed':''+(IOS?'這裡無法使用語音辨識。請到 iPhone 設定開啟「聽寫」，或改用 Safari 開啟網頁。':'這個瀏覽器不允許語音辨識，請改用 Chrome。'),'network':'語音辨識需要網路連線。你仍可使用錄音，自己比對。','no-speech':'沒有聽到聲音，靠近麥克風再說一次。','audio-capture':'找不到麥克風。'})[e.error]||'語音辨識沒有成功，請再試一次。'})};
+  r.onend=()=>{if(!got){got=true;cb({error:'沒有聽清楚，請再說一次。'})}};
+  try{r.start()}catch(e){cb({error:'語音辨識無法啟動，請再試一次。'})}return{stop:()=>{try{r.stop()}catch(e){}},abort:()=>{got=true;try{r.abort()}catch(e){}}}}
+
+/* ---------- 比對 ---------- */
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+function num(n){n=+n;if(n<20)return ONES[n];if(n<100)return TENS[n/10|0]+(n%10?' '+ONES[n%10]:'');if(n<1000)return ONES[n/100|0]+' hundred'+(n%100?' '+num(n%100):'');if(n<1e6)return num(n/1000|0)+' thousand'+(n%1000?' '+num(n%1000):'');return String(n)}
+function norm(t){return t.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(\d{1,2}):(\d\d)\b/g,(m,a,b)=>a+(b==='00'?'':' '+(+b)))
+  .replace(/won't/g,'will not').replace(/can't|cannot/g,'can not').replace(/n't\b/g,' not').replace(/\blet's\b/g,'let us').replace(/\b(it|he|she|that|what|where|who|there|here|how)'s\b/g,'$1 is').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/'d\b/g,' would')
+  .replace(/(\d),(\d{3})/g,'$1$2').replace(/\$(\d+)/g,'$1 dollars').replace(/\b\d+\b/g,m=>num(m)).replace(/\bok\b/g,'okay').replace(/\be-?mail/g,'email').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
+/* 最長共同子序列：標出目標句裡哪些字對上了 */
+function compare(target,said){const toks=target.split(/\s+/).filter(x=>/[A-Za-z0-9]/.test(x));const a=[],own=[];toks.forEach((t,i)=>norm(t).split(' ').filter(Boolean).forEach(x=>{a.push(x);own.push(i)}));const b=norm(said).split(' ').filter(Boolean);
+  const n=a.length,m=b.length,D=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit.add(i);i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+  const bad=new Set();a.forEach((_,k)=>hit.has(k)||bad.add(own[k]));const extra=m-hit.size;
+  return{pct:n?Math.max(0,Math.round(100*hit.size/Math.max(n,m))):0,exact:!bad.size&&!extra,html:toks.map((t,k)=>`<span class="${bad.has(k)?'m':''}">${esc(t)}</span>`).join(' ')}}
+
+/* ---------- 其他 ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+const I={play:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',mic:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',check:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>'};
+const sayBtn=(t,l='播放')=>`<button class="icon" data-say="${esc(t)}" aria-label="${l}：${esc(t)}">${I.play}</button>`;
+/* 依實際字型量出四線格位置 */
+function measureRules(){const c=document.createElement('canvas').getContext('2d');c.font='100px '+getComputedStyle(document.documentElement).getPropertyValue('--en');const m=c.measureText('x'),h=c.measureText('h'),p=c.measureText('p');const fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;if(!fa)return;const r=document.documentElement.style;
+  r.setProperty('--base',(80+(fa-fd)/2)/100+'em');r.setProperty('--xh',m.actualBoundingBoxAscent/100+'em');r.setProperty('--asc',h.actualBoundingBoxAscent/100+'em');r.setProperty('--desc',p.actualBoundingBoxDescent/100+'em')}
+measureRules();

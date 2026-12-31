@@ -1,0 +1,272 @@
+/* 畫面與練習流程 */
+const main=$('#main');let leave=[];
+const onLeave=f=>leave.push(f);
+function view(html,title){main.innerHTML=html;document.body.classList.toggle('busy',!!$('.top'));document.title=(title?title+'｜':'')+'英文自學簿'}
+const on=(sel,fn,ev='click')=>$$(sel,main).forEach(e=>e.addEventListener(ev,x=>fn(e,x)));
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+const back=(h,t)=>`<a class="back" href="${h}">‹ ${t}</a>`;
+let lvSel=null; // 各練習頁共用的程度選擇
+const curLv=()=>lvSel||level();
+const levelBar=()=>`<div class="seg" role="group" aria-label="選擇程度">${[1,2,3,4,5].map(l=>`<button data-lv="${l}" aria-pressed="${l===curLv()}">${LEVELS[l].n}</button>`).join('')}</div>`;
+const bindLv=()=>on('[data-lv]',e=>{lvSel=+e.dataset.lv;route()});
+const tabs=(base,cur,list)=>`<div class="seg" role="group" aria-label="練習類型">${list.map(([k,n])=>`<button data-tab="${base}/${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
+const bindTabs=()=>on('[data-tab]',e=>go(e.dataset.tab));
+const doneTag=k=>S.done[k]?`<span class="tag ok">完成，最佳 ${S.done[k].s}%</span>`:'<span class="tag">未練習</span>';
+const pool=l=>POOL[l]??=DB.X.filter(x=>x[2]===l||(l===5&&x[2]===4));const POOL={};
+
+/* ============ 練習引擎 ============ */
+function session({title,home,items,kind,key,onEnd}){
+  if(!items.length){toast('這裡目前沒有可以練習的內容');return}
+  const total=items.length;let i=0,first=0,right=0;const wrong=[];
+  const step=()=>{stopSay();if(i>=items.length)return end();const it=items[i];
+    view(`<div class="top"><button class="btn quiet" id="quit">離開</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${i}" aria-label="進度"><i style="width:${100*i/items.length}%"></i></div><span class="muted">${i+1} / ${items.length}</span></div><div class="q" id="q"></div>`,title);
+    $('#quit').onclick=()=>go(home);let answered=false;
+    T[it.t]($('#q'),it,(ok,opt={})=>{if(answered)return;answered=true;
+      if(it.t!=='card'){if(!it.retry){first++;if(ok)right++;logAnswer(kind,ok)}it.on&&!it.retry&&it.on(ok);if(!ok&&!it.retry){wrong.push(it);if(it.redo!==false)items.push({...it,retry:true})}}
+      if(opt.auto){i++;step();return}
+      const n=document.createElement('div');n.className='next';n.innerHTML='<button class="btn main">下一題</button>';n.firstChild.onclick=()=>{i++;step()};$('#q').append(n);n.firstChild.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})});
+    window.scrollTo(0,0)};
+  const end=()=>{const pct=first?Math.round(100*right/first):100;if(key)markDone(key,pct,kind);else markDone('_',0,kind);
+    view(`<div class="q"><h1>${title}完成</h1><p class="lead">${first?`第一次作答答對 ${right} 題，共 ${first} 題（${pct}%）。`:'這一輪看完了。'}</p>
+      ${wrong.length?`<h2>需要再看一次</h2><ul class="list">${wrong.map(w=>`<li><div class="item" style="padding:10px 6px;display:flex;justify-content:space-between;align-items:center"><span>${w.sum||''}</span>${w.snd?sayBtn(w.snd):''}</div></li>`).join('')}</ul>`:''}
+      <div class="next" style="justify-content:flex-start">${onEnd?`<button class="btn main" id="again">${onEnd.n}</button>`:''}<a class="btn" href="${home}">返回</a><a class="btn" href="#/home">今天的練習</a></div></div>`,title);
+    if(onEnd)$('#again').onclick=onEnd.f;window.scrollTo(0,0);main.focus({preventScroll:true})};
+  step();
+}
+const fb=(ok,h)=>`<div class="fb ${ok?'':'no'}" role="status"><p><b>${ok?'答對了':'再記一次'}</b></p>${h}</div>`;
+const wordInfo=i=>{const w=DB.W[i],x=DB.X[w[5]];return `<p><b class="en" style="font-size:22px">${esc(w[0])}</b> ${w[1]?'/'+esc(w[1])+'/':''} ${sayBtn(w[0])}<br>${esc(w[2])}</p>${x?`<p><span class="en">${en(x[0])}</span><br>${esc(x[1])}</p>`:''}`};
+const add=(box,h)=>box.insertAdjacentHTML('beforeend',h);
+
+const T={
+  card(box,it,done){const w=DB.W[it.i],x=DB.X[w[5]];
+    box.innerHTML=`<div class="ruled ${w[0].length>11?'long':''}" lang="en">${esc(w[0])}</div><div class="card-info">${w[1]?`<span class="muted">/${esc(w[1])}/</span>`:''} ${sayBtn(w[0],'播放單字')}<p class="g">${esc(w[2])}</p></div>
+      ${x?`<div class="ex"><div class="row" style="flex-wrap:nowrap"><p class="en" style="flex:1" lang="en">${en(x[0])}</p>${sayBtn(x[0],'播放例句')}</div><p class="muted">${esc(x[1])}</p></div>`:w[3]?`<div class="ex"><p class="muted small">英文解釋</p><p lang="en">${en(w[3])}</p></div>`:''}
+      <div class="next" style="justify-content:center"><button class="btn quiet" id="kn">早就會了</button><button class="btn main" id="ok">看完了，下一個</button></div>`;
+    say(w[0]);$('#ok').onclick=()=>done(true,{auto:true});$('#ok').focus({preventScroll:true});$('#kn').onclick=()=>{setKnown(it.i);it.skip&&it.skip();done(true,{auto:true})}},
+  choice(box,it,done){const o=it.keep?it.opts.map((t,k)=>[t,k]):shuffle(it.opts.map((t,k)=>[t,k]));
+    box.innerHTML=`${it.head}<div class="opts">${o.map(([t],k)=>`<button class="opt" data-k="${k}" ${it.oen?'lang="en"':''}><kbd>${k+1}</kbd><span class="${it.oen?'en':''}">${esc(t)}</span></button>`).join('')}</div>`;
+    if(it.say)say(it.say);const bs=$$('.opt',box);
+    const pick=b=>{if(bs[0].disabled)return;const k=o[b.dataset.k][1],ok=k===0;bs.forEach((x,j)=>{x.disabled=true;if(o[j][1]===0)x.classList.add('yes'),x.insertAdjacentHTML('beforeend','<em>正解</em>')});if(!ok)b.classList.add('no'),b.insertAdjacentHTML('beforeend','<em>你的答案</em>');add(box,fb(ok,it.why||''));done(ok)};
+    bs.forEach(b=>b.onclick=()=>pick(b));T.keys=e=>{const b=bs[+e.key-1];if(b&&!b.disabled){e.preventDefault();pick(b)}}},
+  spell(box,it,done){const w=DB.W[it.i],x=DB.X[w[5]];const mask=x&&new RegExp('\\b'+w[0].replace(/[^A-Za-z\-']/g,'.')+'\\b','i').test(x[0])?x[0].replace(new RegExp('\\b'+w[0]+'\\b','ig'),'___'):'';
+    box.innerHTML=`<p class="ask">${esc(w[2])} ${sayBtn(w[0],'播放單字')}</p>${mask?`<p class="en" style="font-size:20px">${en(mask)}</p>`:''}<form><input class="ruled left ${w[0].length>11?'long':''}" lang="en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="輸入英文單字" placeholder="${esc(w[0][0])}${' _'.repeat(Math.min(w[0].length-1,14))}"><div class="next"><button type="button" class="btn quiet" id="idk">不會，看答案</button><button class="btn main">檢查</button></div></form>`;
+    say(w[0]);const f=$('form',box),inp=$('input',box);inp.focus({preventScroll:true});
+    const fin=ok=>{inp.disabled=true;$('.next',f).remove();add(box,fb(ok,wordInfo(it.i)));done(ok)};
+    f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){toast('先寫出單字');return}fin(v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')===w[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))};$('#idk').onclick=()=>fin(false)},
+  dict(box,it,done){const [a,z]=it.x;box.innerHTML=`<p class="ask">聽句子，把聽到的英文寫下來。</p><div class="row" style="margin-bottom:16px"><button class="btn" id="p1">${I.play}播放</button><button class="btn" id="p2">慢速播放</button><button class="btn quiet" id="hint">顯示中文提示</button></div><p id="zh" class="muted" hidden>${esc(z)}</p><form><textarea lang="en" aria-label="輸入聽到的句子" spellcheck="false" autocapitalize="off"></textarea><div class="next"><button class="btn main">檢查</button></div></form>`;
+    say(a);$('#p1').onclick=()=>say(a);$('#p2').onclick=()=>say(a,.65);$('#hint').onclick=()=>$('#zh').hidden=false;const ta=$('textarea',box);ta.focus({preventScroll:true});
+    ta.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('form',box).requestSubmit()}};
+    $('form',box).onsubmit=e=>{e.preventDefault();if(!ta.value.trim()){toast('先寫下你聽到的字，不確定也沒關係');return}const c=compare(a,ta.value),ok=c.pct>=90;ta.disabled=true;$('.next',box).remove();add(box,fb(ok,`<p class="diff">${c.html}</p><p>${esc(z)}</p><p class="small">相符 ${c.pct}%${c.exact?'':'，畫線的是漏掉或寫錯的字。'}</p>`));done(ok)}},
+  order(box,it,done){const [a,z]=it.x,words=a.split(' ');let sh=shuffle(words.map((w,k)=>[w,k]));if(sh.every((s,k)=>s[1]===k))sh.reverse();const out=[];
+    box.innerHTML=`<p class="ask">${esc(z)}</p><div class="tiles out" aria-label="你的句子"></div><div class="tiles in" aria-label="可用的字"></div><div class="next"><button class="btn quiet" id="clr">全部清除</button><button class="btn main" id="chk" disabled>檢查</button></div>`;
+    const draw=()=>{$('.out',box).innerHTML=out.map(k=>`<button class="tile" data-o="${k}">${esc(sh[k][0])}</button>`).join('');$('.in',box).innerHTML=sh.map((s,k)=>out.includes(k)?'':`<button class="tile" data-n="${k}">${esc(s[0])}</button>`).join('');$('#chk').disabled=out.length!==sh.length;$$('[data-n]',box).forEach(b=>b.onclick=()=>{out.push(+b.dataset.n);draw()});$$('[data-o]',box).forEach(b=>b.onclick=()=>{out.splice(out.indexOf(+b.dataset.o),1);draw()})};draw();
+    $('#clr').onclick=()=>{out.length=0;draw()};
+    $('#chk').onclick=()=>{const mine=out.map(k=>sh[k][0]).join(' '),ok=mine===a;$$('.tile',box).forEach(t=>t.disabled=true);$('.next',box).remove();add(box,fb(ok,`<p class="en" style="font-size:21px">${en(a)} ${sayBtn(a)}</p>${ok?'':'<p class="small">有些句子可以有不同語序，這裡以參考答案為準。</p>'}`));say(a);done(ok)}},
+  trans(box,it,done){const [a,z]=it.x;box.innerHTML=`<p class="ask">${esc(z)}</p><form><textarea lang="en" aria-label="輸入英文翻譯" autocapitalize="off"></textarea><div class="next"><button class="btn main">對照參考答案</button></div></form>`;const ta=$('textarea',box);ta.focus({preventScroll:true});
+    ta.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('form',box).requestSubmit()}};
+    $('form',box).onsubmit=e=>{e.preventDefault();if(!ta.value.trim()){toast('先試著寫寫看');return}const c=compare(a,ta.value);ta.disabled=true;$('.next',box).remove();
+      const ref=`<p class="diff">${c.html} ${sayBtn(a)}</p>`;if(c.exact){add(box,fb(true,ref));return done(true)}
+      add(box,`<div class="fb"><p><b>參考答案</b></p>${ref}<p class="small">畫線的是和你寫的不同的字。意思對、文法對，就算不同寫法也可以算對。</p></div><div class="next" id="self"><button class="btn" data-s="0">要再練</button><button class="btn main" data-s="1">我寫的也對</button></div>`);
+      $$('[data-s]',box).forEach(b=>b.onclick=()=>{$('#self').remove();done(b.dataset.s==='1',{auto:true})})}},
+  speak(box,it,done){const [a,z]=it.x;box.innerHTML=`${it.ctx||''}<p class="ask">${it.hide?esc(z):'先聽一次，再跟著唸。'}</p><div class="ex" id="mod" ${it.hide?'hidden':''}><p class="en" id="tx" lang="en">${en(a)}</p>${it.hide?'':`<p class="muted">${esc(z)}</p>`}</div><div class="row"><button class="btn" id="p1">${I.play}${it.hide?'聽參考說法':'播放'}</button>${it.hide?'<button class="btn quiet" id="sh">看參考說法</button>':'<button class="btn" id="p2">慢速播放</button>'}</div><div id="mic" style="margin-top:16px"></div><div id="res"></div><div class="next" id="sk"><button class="btn quiet" id="skip">跳過</button></div>`;
+    if(!it.hide)say(a);else if(it.pre)say(it.pre);$("#p1").onclick=()=>say(a);if($('#p2'))$('#p2').onclick=()=>say(a,.65);if($('#sh'))$('#sh').onclick=()=>$('#mod').hidden=false;
+    const fin=(ok)=>{$('#sk')?.remove();done(ok)};$('#skip').onclick=()=>done(false,{auto:true});it.redo=false;
+    micBox($('#mic'),alts=>{const best=alts.map(t=>[compare(a,t),t]).sort((x,y)=>y[0].pct-x[0].pct)[0],c=best[0],ok=c.pct>=(it.hide?55:75);$('#mod').hidden=false;
+      $('#res').innerHTML=`<div class="fb ${ok?'':'no'}" role="status"><p><b>${ok?'說得很清楚':'再試一次，或繼續下一題'}</b>，辨識相符 ${c.pct}%</p><p class="diff">${c.html}</p><p class="small">系統聽到：<span class="en">${esc(best[1])}</span></p>${it.hide?'<p class="small">說法不必和參考一字不差，意思到了就可以。</p>':''}</div>`;
+      if(ok)fin(true);else if(!$('#keep')){$('#skip').textContent='繼續下一題'}},()=>fin(true))}
+};
+/* 語音辨識 + 錄音回放 */
+function micBox(el,onText,onSelf){let rec=null,chunks=[],lis=null,stream=null,url=null;
+  el.innerHTML=`<div class="row">${SR?`<button class="btn main" id="m1">${I.mic}開始說</button>`:''}<button class="btn" id="m2">${I.mic}錄音自己聽</button><audio id="au" controls hidden></audio></div><p class="small muted" id="ms" role="status">${SR?'按「開始說」後，瀏覽器會辨識你說的英文。':'這個瀏覽器沒有語音辨識，請用錄音和範例比對。用 Chrome 可以自動辨識。'}</p>`;
+  const ms=$('#ms',el),b1=$('#m1',el),b2=$('#m2',el);
+  if(b1)b1.onclick=()=>{if(lis){lis.stop();return}stopSay();b1.classList.add('rec');b1.innerHTML=I.mic+'說完了';ms.textContent='正在聽…';lis=listen(r=>{lis=null;if(!el.isConnected)return;b1.classList.remove('rec');b1.innerHTML=I.mic+'再說一次';if(r.error){ms.textContent=r.error;return}ms.textContent='';onText(r.alts)})};
+  b2.onclick=async()=>{if(rec){rec.stop();return}stopSay();if(!navigator.mediaDevices||!window.MediaRecorder){ms.textContent='這個瀏覽器不支援錄音。';return}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ms.textContent='無法使用麥克風。請允許瀏覽器使用麥克風後再試。';return}
+    if(!el.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+    chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b2.classList.remove('rec');b2.innerHTML=I.mic+'重新錄音';if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type}));const au=$('#au',el);au.src=url;au.hidden=false;ms.textContent='播放錄音，和範例比較看看。錄音不會儲存。';if(onSelf&&!$('#selfok',el)){add(el,'<button class="btn" id="selfok">我唸好了</button>');$('#selfok',el).onclick=()=>{$('#selfok',el).remove();onSelf()}}};rec.start();b2.classList.add('rec');b2.innerHTML=I.mic+'停止錄音';ms.textContent='錄音中…'};
+  onLeave(()=>{lis?.abort();if(rec&&rec.state!=='inactive'){rec.onstop=()=>stream.getTracks().forEach(t=>t.stop());rec.stop()}});
+}
+/* 一頁多題（文法、聽力、閱讀） */
+function qform(el,qs,{kind,oen=true,onDone,instant=true}){let n=0,r=0;const ans=[];const sh=qs.map(q=>shuffle(q[1].map((t,k)=>[t,k])));
+  el.innerHTML=qs.map((q,j)=>`<div class="block" data-q="${j}"><p class="ask ${oen?'en':''}" style="font-size:20px">${j+1}. ${en(q[0])}</p><div class="opts">${sh[j].map(([t],k)=>`<button class="opt" data-k="${k}"><span class="en">${esc(t)}</span></button>`).join('')}</div></div>`).join('');
+  const show=(j,k)=>{const b=$(`[data-q="${j}"]`,el),bs=$$('.opt',b);bs.forEach((x,m)=>{x.disabled=true;x.classList.remove('sel');if(sh[j][m][1]===0)x.classList.add('yes'),x.insertAdjacentHTML('beforeend','<em>正解</em>')});if(k!=null&&sh[j][k][1])bs[k].classList.add('no'),bs[k].insertAdjacentHTML('beforeend','<em>你的答案</em>');if(qs[j][2])add(b,`<div class="fb ${k!=null&&!sh[j][k][1]?'':'no'}">${esc(qs[j][2])}</div>`)};
+  $$('[data-q]',el).forEach(b=>$$('.opt',b).forEach(o=>o.onclick=()=>{const j=+b.dataset.q,k=+o.dataset.k;if(instant){if(ans[j]!=null)return;ans[j]=k;const ok=sh[j][k][1]===0;n++;if(ok)r++;logAnswer(kind,ok);show(j,k);if(n===qs.length)onDone(Math.round(100*r/n),r,n)}else{ans[j]=k;$$('.opt',b).forEach(x=>{x.classList.toggle('sel',x===o);x.setAttribute('aria-pressed',x===o)})}}));
+  return{submit(){let c=0;qs.forEach((_,j)=>{const ok=ans[j]!=null&&sh[j][ans[j]][1]===0;if(ok)c++;logAnswer(kind,ok);show(j,ans[j])});return c},left:()=>qs.length-ans.filter(x=>x!=null).length}}
+function finishBlock(pct,r,n,next){add(main,`<div class="fb ${pct>=60?'':'no'}" id="fin" role="status"><p><b>答對 ${r} 題，共 ${n} 題（${pct}%）</b></p><p>${pct>=80?'這一課掌握得很好。':pct>=60?'大致懂了，錯的題目再看一次解說。':'建議重讀內容，再練習一次。'}</p></div><div class="next" style="justify-content:flex-start"><button class="btn" id="re">再練一次</button>${next?`<a class="btn main" href="${next[0]}">${next[1]}</a>`:''}</div>`);$('#re').onclick=()=>{route()};$('#fin').scrollIntoView({block:'nearest'})}
+
+/* ============ 單字題目 ============ */
+function distract(i,l){if(l===1){const u=UNITS[1].find(u=>u.ids.includes(i)),c=u?u.ids.filter(k=>k!==i&&g1(k)!==g1(i)):[];if(c.length>3)return sample(c,3)}const pos=g1(i).split(' ')[0],ids=stageIds(l).filter(k=>k!==i&&g1(k)!==g1(i));const same=ids.filter(k=>g1(k).split(' ')[0]===pos);return sample(same.length>12?same:ids,3)}
+const wItem={
+  zh:(i,l)=>({t:'choice',head:`<div class="ruled ${DB.W[i][0].length>11?'long':''}" lang="en">${esc(DB.W[i][0])}</div>`,say:DB.W[i][0],opts:[i,...distract(i,l)].map(g1)}),
+  en:(i,l)=>({t:'choice',head:`<p class="ask">${esc(DB.W[i][2])}</p>`,oen:1,opts:[i,...distract(i,l)].map(k=>DB.W[k][0])}),
+  ear:(i,l)=>({t:'choice',head:`<p class="ask">聽發音，選出意思。</p><div class="row"><button class="btn" data-say="${esc(DB.W[i][0])}">${I.play}再聽一次</button></div>`,say:DB.W[i][0],opts:[i,...distract(i,l)].map(g1)}),
+  spell:i=>({t:'spell',i})};
+const W=(m,i,l)=>({...wItem[m](i,l),why:wordInfo(i),on:ok=>grade(i,ok),sum:`<b class="en">${esc(DB.W[i][0])}</b>　${esc(DB.W[i][2])}`,snd:DB.W[i][0]});
+function startLearn(l,u){const unit=UNITS[l][u],fresh=unit.ids.filter(i=>!boxOf(i)).slice(0,S.set.daily);if(!fresh.length){startDrill(l,u,'zh');return}
+  const items=[];const quiz=[];fresh.forEach(i=>items.push({t:'card',i,skip:()=>{for(let k=items.length-1;k>=0;k--)if(items[k].wi===i)items.splice(k,1)}}));
+  shuffle(fresh).forEach(i=>quiz.push({...W('zh',i,l),wi:i}));shuffle(fresh).forEach(i=>quiz.push({...W('spell',i,l),wi:i}));items.push(...quiz);
+  const more=()=>{const n=nextUnit(l);startLearn(l,UNITS[l][u].ids.some(i=>!boxOf(i))?u:n)};
+  session({title:'學新單字',home:`#/vocab/${l}/${u}`,items,kind:'vocab',onEnd:{n:'再學一組',f:more}})}
+function startDrill(l,u,m){const ids=UNITS[l][u].ids;session({title:UNITS[l][u].name+'練習',home:`#/vocab/${l}/${u}`,items:shuffle(ids).map(i=>W(m,i,l)),kind:'vocab',key:`v${l}-${u}`})}
+function startReview(){const d=due().slice(0,40);if(!d.length){toast('目前沒有到期的單字');return}session({title:'複習',home:'#/vocab',items:d.map(i=>W(['zh','spell','ear','en'][(boxOf(i)-1)%4],i,DB.W[i][6])),kind:'review',onEnd:due().length>d.length?{n:'繼續複習',f:startReview}:null})}
+
+/* ============ 頁面 ============ */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const NAV=[['home','今天的練習'],['sounds','字母與發音'],['vocab','單字'],['grammar','文法'],['listen','聽力'],['speak','口說'],['read','閱讀'],['write','寫作'],['mock','多益模擬'],['me','我的紀錄']];
+const TAB=[['home','今天','M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],['vocab','單字','M4 7h13v13H4zM8 4h12v12M7.5 12h6M7.5 15.5h4'],['grammar','文法','M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14'],['more','練習','M5 11a7 7 0 0 0 14 0M12 18v3M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z'],['me','紀錄','M5 20V10M12 20V4M19 20v-7']];
+const HUB=[['sounds','字母與發音','26 個字母、自然發音、KK 音標'],['listen','聽力','情境對話、應答問題、句子聽寫'],['speak','口說','跟讀、商務句型、角色扮演'],['read','閱讀','短文、商務信件、學術文章'],['write','寫作','句子重組、中翻英、寫作任務'],['mock','多益模擬','36 題，限時 25 分鐘']];
+function drawTabs(cur){const c=HUB.some(h=>h[0]===cur)?'more':cur==='place'?'home':cur;$('#tabs').innerHTML=TAB.map(([k,n,d])=>`<a href="#/${k}" ${k===c?'aria-current="page"':''}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}
+function drawNav(cur){drawTabs(cur);$('#nav').innerHTML=`<div class="plate"><b>英文自學簿</b><span>程度：${LEVELS[level()].n}<br>連續練習 ${streak()} 天</span></div><ul>${NAV.map(([k,n])=>`<li><a href="#/${k}" ${k===cur?'aria-current="page"':''}>${n}</a></li>`).join('')}</ul>`;$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
+
+const P={
+home(){
+  if(!S.set.level)return view(`<h1>從哪裡開始？</h1><p class="lead">如果學過一點英文，先做程度檢測，大約五分鐘。完全沒學過，直接從字母和發音開始。之後都可以隨時更換程度。</p>
+    <div class="ruled left" lang="en" style="margin:10px 0 28px">Hello!</div><div class="row"><a class="btn main" href="#/place">做程度檢測</a><button class="btn" id="zero">從零開始</button></div><h2>或直接選擇程度</h2>${shelf()}`,'開始'),$('#zero').onclick=()=>{S.set.level=1;save();go('#/sounds')},bindShelf();
+  const l=level(),d=due().length,u=nextUnit(l),k=logDay().k;const gi=pickNext(GRAMMAR,'g',l),li=pickNext(DIALOGS,'l',l),ri=pickNext(READINGS,'r',l);const odd=today()%2;
+  const rows=[
+   ['review',d?`複習 ${d} 個到期單字`:'今天沒有到期的複習',d?'趁還沒忘記，再想一次最有效':'學過的單字會在 1、3、7、14 天後回來',d?'#go-review':'',!!k['review!']||!d],
+   ['vocab',`學 ${S.set.daily} 個新單字`,`${LEVELS[l].n}，${UNITS[l][u].name}`,'#go-learn',!!k['vocab!']],
+   ['grammar',GRAMMAR[gi].t,'文法',`#/grammar/${gi}`,!!k['grammar!']],
+   odd?['listen',DIALOGS[li].t,'聽力對話',`#/listen/dialog/${li}`,!!k['listen!']]:['read',READINGS[ri].t,'閱讀，'+READINGS[ri].k,`#/read/${ri}`,!!k['read!']],
+   odd?['speak','跟讀 8 個句子','口說','#go-shadow',!!k['speak!']]:['write','重組 8 個句子','寫作','#go-order',!!k['write!']]];
+  const names={grammar:[GRAMMAR,'g','文法練習'],listen:[DIALOGS,'l','聽力練習'],read:[READINGS,'r','閱讀練習']};
+  rows.forEach(r=>{const m=names[r[0]];if(!m||!r[4])return;const j=m[0].findIndex((_,i)=>S.done[m[1]+i]?.t===today());r[1]=j<0?m[2]:m[0][j].t}); // 已完成的項目顯示今天做過的內容
+  const n=rows.filter(r=>r[4]).length;
+  view(`<h1>${n===5?'今天的練習都完成了':'今天的練習'}</h1><p class="lead">${n===5?'明天會有新的內容。還有力氣的話，可以從選單多練一項。':'照順序做完五項，大約 25 分鐘。'}</p>
+   <ul class="today">${rows.map(r=>`<li class="${r[4]?'done':''}"><a ${r[3]?`href="${r[3]}"`:''}><span class="stamp">${r[4]?I.check:''}</span><span>${esc(r[1])}<small>${esc(r[2])}</small></span><span class="go">${r[4]?'完成':'開始'}</span></a></li>`).join('')}</ul>
+   <h2>學習路線</h2>${shelf()}`);
+  on('a[href^="#go-"]',(e,x)=>{x.preventDefault();({'#go-review':startReview,'#go-learn':()=>startLearn(l,u),'#go-shadow':()=>startSent('speak',l),'#go-order':()=>startSent('order',l)})[e.getAttribute('href')]()});bindShelf()},
+
+sounds(){view(`<h1>字母與發音</h1><p class="lead">先認識 26 個字母，再學「看到字母怎麼唸」。點任何一格都會播放發音。符號採用台灣常用的 KK 音標；單字卡上的音標來自字典，是英式標法，看起來會有些不同。</p>
+   <h2>字母</h2><div class="letters">${LETTERS.map(([a,w,z])=>`<button data-say="${a[0]}. ${w}."><div class="ruled">${a}</div><span class="en">${w}</span> <span class="muted small">${z}</span></button>`).join('')}</div>
+   ${SOUNDS.map(g=>`<h2>${g.t}</h2><p class="muted">${g.n}</p><div class="sounds">${g.s.map(([k,sp,w,h])=>`<div class="sound"><span class="k">[${k}]</span><span class="muted">${sp}</span><div class="row" style="gap:4px 12px;margin:4px 0">${w.split(' ').map(x=>`<button class="tile" data-say="${x}">${x}</button>`).join('')}</div><p class="small" style="margin:0">${h}</p></div>`).join('')}</div>`).join('')}
+   <div class="next" style="justify-content:flex-start"><button class="btn main" id="pr">練習分辨發音</button><a class="btn" href="#/vocab/1">開始學第一批單字</a></div>`,'字母與發音');$('#pr').onclick=startPairs},
+
+vocab(a,b){
+  if(a&&b!==undefined){const l=+a,u=+b,U=UNITS[l]?.[u];if(!U)return go('#/vocab');const left=U.ids.filter(i=>!boxOf(i)).length;
+    view(`${back('#/vocab/'+l,LEVELS[l].n)}<h1>${U.name}</h1><p class="lead">共 ${U.ids.length} 字，已學 ${U.ids.length-left} 字。</p><div class="row"><button class="btn main" data-m="learn">${left?`學新字（${Math.min(left,S.set.daily)} 個）`:'整個單元再練一次'}</button><button class="btn" data-m="zh">看英文選中文</button><button class="btn" data-m="en">看中文選英文</button><button class="btn" data-m="ear">聽音選義</button><button class="btn" data-m="spell">拼字</button></div>
+     <h2>單字表</h2><table class="words"><tbody>${U.ids.map(i=>{const w=DB.W[i],x=DB.X[w[5]],b=boxOf(i);return `<tr><td style="width:52px">${sayBtn(w[0])}</td><td><span class="wd">${esc(w[0])}</span><span class="ph">${esc(w[1])}</span></td><td>${esc(w[2])}${x?`<div class="small muted hide"><span class="en">${en(x[0])}</span> ${esc(x[1])}</div>`:''}</td><td class="stat"><i class="dot ${b>=4?'b2':b?'b1':''}"></i> <span>${b>=4?'熟練':b?'學習中':'未學'}</span></td></tr>`}).join('')}</tbody></table>`,U.name);
+    on('[data-m]',e=>e.dataset.m==='learn'?startLearn(l,u):startDrill(l,u,e.dataset.m));return}
+  if(a){const l=+a;if(!UNITS[l])return go('#/vocab');const ids=stageIds(l),n=learned(ids),nx=nextUnit(l);
+    view(`${back('#/vocab','單字')}<h1>${LEVELS[l].n}</h1><p class="lead">${LEVELS[l].d}。已學 ${n} / ${ids.length} 字。</p><div class="row"><button class="btn main" id="ct">繼續：${UNITS[l][nx].name}</button>${l!==level()?'<button class="btn" id="mk">設為我的程度</button>':''}</div><h2>選擇單元</h2><div class="units ${l===1?'named':''}">${UNITS[l].map((u,k)=>{const p=learned(u.ids)/u.ids.length;return `<a href="#/vocab/${l}/${k}" class="${k===nx?'next':''}" aria-label="${u.name}，已學 ${Math.round(p*100)}%">${l===1?u.name:k+1}<i style="width:${p*100}%"></i></a>`}).join('')}</div>`,LEVELS[l].n);
+    $('#ct').onclick=()=>startLearn(l,nx);if($('#mk'))$('#mk').onclick=()=>{S.set.level=l;lvSel=null;save();toast('程度已改為'+LEVELS[l].n);route()};return}
+  const d=due().length;view(`<h1>單字</h1><p class="lead">依程度一步一步往上，也可以直接跳到想練的字庫。學過的字會自動排進複習。</p><div class="row"><button class="btn main" id="rv" ${d?'':'disabled'}>${d?`複習 ${d} 個到期單字`:'目前沒有到期的複習'}</button></div><h2>字庫</h2>${shelf('vocab')}<h2><label for="sr">查單字</label></h2><input type="search" id="sr" placeholder="輸入英文或中文" autocomplete="off"><div id="hits"></div>`,'單字');
+  $('#rv').onclick=startReview;$('#sr').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){$('#hits').innerHTML='';return}let h;if(/^[a-z]/.test(q)){const ex=find(q);h=[...new Set([...(ex!==undefined?[ex]:[]),...DB.W.flatMap((w,i)=>w[0].toLowerCase().startsWith(q)?[i]:[])])]}else h=DB.W.flatMap((w,i)=>w[2].includes(q)?[i]:[]);
+    $('#hits').innerHTML=h.length?`<table class="words"><tbody>${h.slice(0,30).map(i=>`<tr><td style="width:52px">${sayBtn(DB.W[i][0])}</td><td><span class="wd">${esc(DB.W[i][0])}</span><span class="ph">${esc(DB.W[i][1])}</span></td><td>${esc(DB.W[i][2])}</td><td><button class="btn quiet" data-add="${i}" ${boxOf(i)?'disabled':''}>${boxOf(i)?'已在複習':'加入複習'}</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin-top:12px">字庫裡沒有這個字，換個寫法試試。</p>'}},
+
+grammar(a){
+  if(a===undefined){view(`<h1>文法</h1><p class="lead">每一課有重點、例句和練習題，題目附解說。</p>${levelBar()}<ul class="list">${GRAMMAR.map((g,i)=>g.l===curLv()?`<li><a class="item" href="#/grammar/${i}"><span>${esc(g.t)}</span>${doneTag('g'+i)}</a></li>`:'').join('')}</ul>`,'文法');return bindLv()}
+  const g=GRAMMAR[+a];if(!g)return go('#/grammar');const nx=GRAMMAR[+a+1];
+  view(`${back('#/grammar','文法')}<h1>${esc(g.t)}</h1><p class="muted">${LEVELS[g.l].n}</p><div class="lesson"><h2>重點</h2><ul>${g.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><h2>例句</h2>${g.x.map(([e,z])=>`<div class="ex"><div class="row" style="flex-wrap:nowrap"><p class="en" style="flex:1">${en(e)}</p>${sayBtn(e)}</div><p class="muted">${esc(z)}</p></div>`).join('')}<h2>練習</h2><div id="qs"></div></div>`,g.t);
+  qform($('#qs'),g.q,{kind:'grammar',onDone:(p,r,n)=>{markDone('g'+a,p,'grammar');finishBlock(p,r,n,nx&&['#/grammar/'+(+a+1),'下一課：'+nx.t])}})},
+
+listen(tab='dialog',a){const TB=[['dialog','情境對話'],['reply','應答問題'],['dict','句子聽寫'],['pairs','分辨發音']];
+  if(tab==='dialog'&&a!==undefined){const d=DIALOGS[+a];if(!d)return go('#/listen');const lines=d.d.map(x=>[x[0],x[1]]);
+    view(`${back('#/listen','聽力')}<h1>${esc(d.t)}</h1><p class="lead">先聽一到兩次再作答，聽不懂才打開文字稿。</p><div class="row"><button class="btn main" id="pa">${I.play}播放</button><button class="btn" id="ps">慢速播放</button><button class="btn quiet" id="st">停止</button><button class="btn quiet" id="tr" aria-expanded="false">顯示文字稿</button></div><div id="sc" class="block" hidden>${d.d.map((x,k)=>`<div class="line"><span class="who">${d.d.length>1?'AB'[x[0]]:''}</span><div><p class="en" style="margin:0;font-size:19px">${en(x[1])} ${d.d.length>1?sayBtn(x[1]):''}</p><p class="muted small" style="margin:0">${esc(x[2])}</p></div></div>`).join('')}</div><h2>回答問題</h2><div id="qs"></div>`,d.t);
+    $('#pa').onclick=()=>say(lines);$('#ps').onclick=()=>say(lines,.72);$('#st').onclick=stopSay;const tr=()=>{const s=$('#sc');s.hidden=!s.hidden;$('#tr').textContent=s.hidden?'顯示文字稿':'隱藏文字稿';$('#tr').setAttribute('aria-expanded',!s.hidden)};$('#tr').onclick=tr;
+    qform($('#qs'),d.q,{kind:'listen',onDone:(p,r,n)=>{markDone('l'+a,p,'listen');if($('#sc').hidden)tr();const nx=DIALOGS[+a+1];finishBlock(p,r,n,nx&&['#/listen/dialog/'+(+a+1),'下一段：'+nx.t])}});return}
+  const head=`<h1>聽力</h1><p class="lead">${{dialog:'聽一段對話、廣播或講解，再回答問題。',reply:'聽一個問句，選出最合適的回答，和多益聽力第二部分的形式相同。',dict:'聽一句、寫一句，是進步最快的聽力練習。',pairs:'每一題有兩個很像的字，選出你聽到的那一個。'}[tab]}</p>${tabs('#/listen',tab,TB)}`;
+  if(tab==='dialog')view(`${head}${levelBar()}<ul class="list">${DIALOGS.map((d,i)=>d.l===curLv()?`<li><a class="item" href="#/listen/dialog/${i}"><span>${esc(d.t)}</span>${doneTag('l'+i)}</a></li>`:'').join('')}</ul>`,'聽力');
+  else view(`${head}${tab==='dict'?levelBar():''}<button class="btn main" id="go">開始練習（${{reply:8,dict:8,pairs:12}[tab]} 題）</button>`,'聽力');
+  bindTabs();bindLv();if($('#go'))$('#go').onclick={reply:startReply,dict:()=>startSent('dict',curLv()),pairs:startPairs}[tab]},
+
+speak(tab='shadow',a){const TB=[['shadow','跟讀'],['phrase','商務句型'],['role','角色扮演'],['talk','自由發表']];
+  if(tab==='talk'&&a!==undefined)return talk(+a);
+  const head=`<h1>口說</h1><p class="lead">${{shadow:'聽一句、跟一句，系統會標出沒有唸清楚的字。',phrase:'電話、會議、簡報、談判等場合的常用句，聽熟並唸順。',role:'系統扮演對方，你看中文提示說出英文。',talk:'看題目準備後計時發表，形式接近多益口說和托福口說。'}[tab]}</p>${tabs('#/speak',tab,TB)}`;
+  const priv='<p class="small muted" style="margin-top:22px">語音辨識使用瀏覽器內建功能，Chrome 會把聲音傳到 Google 處理，需要網路。不想傳送的話，可以改用「錄音自己聽」，錄音只留在這個畫面。</p>';
+  if(tab==='shadow')view(`${head}${levelBar()}<button class="btn main" id="go">開始跟讀（8 句）</button>${priv}`,'口說');
+  if(tab==='phrase')view(`${head}<ul class="list">${PHRASES.map(([n,l],i)=>`<li><button class="item" data-p="${i}"><span>${n}<small>${l.length} 句，例如 <span class="en">${esc(l[0][0])}</span></small></span>${doneTag('p'+i)}</button></li>`).join('')}</ul>${priv}`,'口說');
+  if(tab==='role')view(`${head}<ul class="list">${ROLEPLAYS.map((r,i)=>`<li><button class="item" data-r="${i}"><span>${r.t}<small>${LEVELS[r.l].n}</small></span>${doneTag('o'+i)}</button></li>`).join('')}</ul>${priv}`,'口說');
+  if(tab==='talk')view(`${head}<ul class="list">${TALKS.map((t,i)=>`<li><a class="item" href="#/speak/talk/${i}"><span><span class="en">${esc(t[1])}</span><small>${esc(t[2])}　${LEVELS[t[0]].n}</small></span>${S.done['t'+i]?'<span class="tag ok">練過</span>':'<span class="tag">未練習</span>'}</a></li>`).join('')}</ul>`,'口說');
+  bindTabs();bindLv();if($('#go'))$('#go').onclick=()=>startSent('speak',curLv());
+  on('[data-p]',e=>{const i=+e.dataset.p,[n,l]=PHRASES[i];session({title:n+'句型',home:'#/speak/phrase',kind:'speak',key:'p'+i,items:l.map(x=>spk(x))})});
+  on('[data-r]',e=>{const i=+e.dataset.r,r=ROLEPLAYS[i];session({title:r.t,home:'#/speak/role',kind:'speak',key:'o'+i,items:r.r.map(([a,z,zh,ans])=>({...spk([ans,zh]),hide:1,ctx:`<div class="ex"><div class="row" style="flex-wrap:nowrap"><p class="en" style="flex:1">${en(a)}</p>${sayBtn(a)}</div><p class="muted">${esc(z)}</p></div><p class="muted">輪到你說：</p>`,pre:a}))});})},
+
+read(a){
+  if(a===undefined){view(`<h1>閱讀</h1><p class="lead">點文章裡的任何一個字就能查意思，並加入複習。</p>${levelBar()}<ul class="list">${READINGS.map((r,i)=>r.l===curLv()?`<li><a class="item" href="#/read/${i}"><span class="en">${esc(r.t)}</span><span class="row" style="gap:18px"><span class="tag">${r.k}</span>${doneTag('r'+i)}</span></a></li>`:'').join('')}</ul>`,'閱讀');return bindLv()}
+  const r=READINGS[+a];if(!r)return go('#/read');const n=r.b.join(' ').split(/\s+/).length;
+  view(`${back('#/read','閱讀')}<h1 class="en">${esc(r.t)}</h1><p class="muted">${r.k}，${n} 字，${LEVELS[r.l].n}</p><div class="row" style="margin-bottom:16px"><button class="btn" id="pa">${I.play}朗讀全文</button><button class="btn quiet" id="st">停止</button></div><div class="prose en" lang="en">${r.b.map(p=>`<p>${en(p)}</p>`).join('')}</div><h2>回答問題</h2><div id="qs"></div>`,r.t);
+  $('#pa').onclick=()=>say(r.b.join(' '));$('#st').onclick=stopSay;
+  qform($('#qs'),r.q,{kind:'read',onDone:(p,c,n)=>{markDone('r'+a,p,'read');const nx=READINGS[+a+1];finishBlock(p,c,n,nx&&['#/read/'+(+a+1),'下一篇：'+nx.t])}})},
+
+write(tab='order',a){const TB=[['order','句子重組'],['trans','中翻英'],['task','寫作任務']];
+  if(tab==='task'&&a!==undefined)return task(+a);
+  view(`<h1>寫作</h1><p class="lead">${{order:'把打散的字排成正確的句子，熟悉英文語序。',trans:'看中文寫英文，再和參考答案比對。',task:'從自我介紹、商務書信到議論文，附句型提示、自動檢查和範文。'}[tab]}</p>${tabs('#/write',tab,TB)}${levelBar()}${tab==='task'?`<ul class="list">${WRITINGS.map((w,i)=>w.l===curLv()?`<li><a class="item" href="#/write/task/${i}"><span>${w.t}<small>${w.i}</small></span>${S.done['w'+i]?'<span class="tag ok">完成</span>':S.draft['w'+i]?'<span class="tag">有草稿</span>':'<span class="tag">未練習</span>'}</a></li>`:'').join('')}</ul>`:'<button class="btn main" id="go">開始練習（8 題）</button>'}`,'寫作');
+  bindTabs();bindLv();if($('#go'))$('#go').onclick=()=>startSent(tab,curLv())},
+more(){view(`<h1>練習</h1><p class="lead">程度：${LEVELS[level()].n}。每一項都可以在裡面更換程度。</p><ul class="list">${HUB.map(([k,n,d])=>`<li><a class="item" href="#/${k}"><span>${n}<small>${d}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join('')}</ul>`,'練習')},
+mock,place,me};
+
+const pickNext=(arr,k,l)=>{const ids=arr.map((x,i)=>i).filter(i=>arr[i].l===l);return ids.find(i=>!S.done[k+i])??ids.sort((a,b)=>S.done[k+a].t-S.done[k+b].t)[0]};
+function shelf(to){return `<div class="shelf">${[1,2,3,4,5].map(l=>{const ids=stageIds(l),n=learned(ids),p=100*n/ids.length;return `<a class="book ${S.set.level===l?'now':''}" style="--c:${LEVELS[l].c}" href="#/vocab/${l}" data-b="${l}"><div class="lab"><b>${LEVELS[l].n}</b><span>${LEVELS[l].d}</span><span>${LEVELS[l].cefr}</span></div><div class="pct">已學 ${n} / ${ids.length}<div class="bar"><i style="width:${p}%"></i></div></div></a>`}).join('')}</div>`}
+function bindShelf(){on('[data-b]',e=>{if(!S.set.level){S.set.level=+e.dataset.b;save()}})}
+const spk=x=>({t:'speak',x,sum:`<span class="en">${esc(x[0])}</span><br><span class="muted small">${esc(x[1])}</span>`,snd:x[0]});
+function startSent(t,l){const lim={order:[4,11],trans:[3,12],dict:[3,11],speak:[3,13]}[t];const c=pool(l).filter(x=>{const n=x[0].split(' ').length;return n>=lim[0]&&n<=lim[1]&&(t!=='order'||!/[.!?].+[.!?]/.test(x[0]))});
+  const kind={order:'write',trans:'write',dict:'listen',speak:'speak'}[t];const home={order:'#/write/order',trans:'#/write/trans',dict:'#/listen/dict',speak:'#/speak/shadow'}[t];
+  session({title:{order:'句子重組',trans:'中翻英',dict:'句子聽寫',speak:'跟讀'}[t],home,kind,items:sample(c,8).map(x=>({...spk(x),t})),onEnd:{n:'再練一組',f:()=>startSent(t,l)}})}
+const replyItem=([q,a,b,c,h])=>({t:'choice',keep:false,oen:1,head:`<p class="ask">聽問題，選出最合適的回答。</p><div class="row"><button class="btn" data-say="${esc(q)}">${I.play}再聽一次</button></div>`,say:q,opts:[a,b,c],why:`<p class="en">${en(q)}</p><p class="small">${h}</p>`,sum:`<span class="en">${esc(q)}</span>`,snd:q});
+function startReply(){session({title:'應答問題',home:'#/listen/reply',kind:'listen',items:sample(RESPONSES,8).map(replyItem),onEnd:{n:'再練一組',f:startReply}})}
+function startPairs(){session({title:'分辨發音',home:'#/listen/pairs',kind:'listen',items:sample(PAIRS,12).map(p=>{const[a,b]=shuffle(p);const m=w=>{const i=find(w);return `<b class="en">${w}</b> ${i!==undefined?esc(g1(i)):''} ${sayBtn(w)}`};return{t:'choice',oen:1,head:`<p class="ask">你聽到哪一個字？</p><div class="row"><button class="btn" data-say="${a}">${I.play}再聽一次</button></div>`,say:a,opts:[a,b],why:`<p>${m(a)}</p><p>${m(b)}</p>`,sum:`<b class="en">${a}</b>，容易聽成 <span class="en">${b}</span>`,snd:a}}),onEnd:{n:'再練一組',f:startPairs}})}
+
+/* 自由發表 */
+function talk(i){const t=TALKS[i];if(!t)return go('#/speak/talk');view(`${back('#/speak/talk','自由發表')}<h1 class="en">${en(t[1])}</h1><p class="lead">${esc(t[2])}</p><div class="ex"><p class="muted small">可用句型</p>${t[5].map(x=>`<p class="en">${esc(x)}</p>`).join('')}</div><div class="row"><button class="btn main" id="tm">開始準備（${t[3]} 秒）</button><span id="clock" class="ask" style="margin:0" role="timer"></span></div><div id="mic" class="block"></div><div id="res"></div><div class="next" style="justify-content:flex-start"><button class="btn" id="mo">看範例</button><button class="btn" id="fi">完成這題</button></div><div id="mod" class="ex" hidden><p class="en">${en(t[6])}</p><div style="margin-top:8px"><button class="btn quiet" data-say="${esc(t[6])}">${I.play}聽範例</button></div></div>`,'自由發表');
+  let iv;const count=(s,lab,cb)=>{clearInterval(iv);const end=Date.now()+s*1000;const tick=()=>{const r=Math.ceil((end-Date.now())/1000);const c=$('#clock');if(!c)return clearInterval(iv);c.textContent=r>0?`${lab}，剩 ${r} 秒`:'';if(r<=0){clearInterval(iv);cb()}};tick();iv=setInterval(tick,250)};onLeave(()=>clearInterval(iv));
+  $('#tm').onclick=()=>count(t[3],'準備',()=>{toast('開始說');count(t[4],'作答',()=>{$('#clock').textContent='時間到'})});
+  micBox($('#mic'),a=>{const n=a[0].trim().split(/\s+/).length;$('#res').innerHTML=`<div class="fb"><p><b>系統聽到 ${n} 個字</b></p><p class="en">${esc(a[0])}</p><p class="small">停頓較久時辨識會自動結束，可以分段說。</p></div>`});
+  $('#mo').onclick=()=>$('#mod').hidden=false;$('#fi').onclick=()=>{logAnswer('speak',true);markDone('t'+i,100,'speak');toast('已記錄');go('#/speak/talk')}}
+
+/* 寫作任務：只檢查規則明確的錯誤 */
+const LINT=[[/\balthough\b[^.!?]*,?\s+but\b/i,'although 和 but 不能一起用，擇一即可。'],[/\bbecause\b[^.!?]*,\s*so\b/i,'because 和 so 不能一起用，擇一即可。'],[/\bvery (like|love|enjoy|want)\b/i,'「很喜歡」要說 like ... very much 或 really like。'],[/\b(am|is|are) agree\b/i,'agree 是動詞，直接說 I agree。'],[/\b(informations|advices|furnitures|equipments|homeworks|luggages|knowledges)\b/i,'這個名詞不可數，不加 s。'],[/\bpeoples\b/i,'people 已是複數，通常不加 s。'],[/\bmore (better|worse|easier|cheaper|faster|bigger)\b/i,'比較級重複了，拿掉 more。'],[/\bdiscuss about\b/i,'discuss 是及物動詞，不加 about。'],[/(?<!\b(does|did|do|can|will|would|could|should|must|may|might|let|make|made|makes|help|helps|that|and) )\b(he|she|it) (don't|have|go|like|want|need)\b/i,'主詞是 he、she、it 時，現在式動詞要變化。'],[/\b(can|could|will|would|should|must|might) (to|(?!bring|sing|ring|swing|spring|cling|king)\w+ing)\b/i,'助動詞後面接動詞原形。'],[/\blook(ing)? forward to (hear|see|meet|work|receive)\b/i,'look forward to 後面接 V-ing。'],[/\b(didn't|did not|doesn't|does not|don't|do not) (went|saw|had|has|was|were|got|made|came|took|bought)\b/i,'助動詞 do 後面用動詞原形。'],[/\ba (?!one|once|eu)[aeio]\w+/i,'母音開頭的字前面通常用 an。'],[/\ban (b|c|d|f|g|j|k|l|m|n|p|q|r|s|t|v|w|z)\w{2,}/i,'子音開頭的字前面用 a。'],[/\bmarried with\b/i,'「和某人結婚」用 married to。'],[/\bthere (have|has) (a|an|many|some|no)\b/i,'「某處有」用 there is 或 there are。'],[/\bin (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i,'星期幾前面用 on。'],[/\bopen the (light|tv|computer|phone)\b/i,'開電器用 turn on。'],[/\bclose the (light|tv|computer|phone)\b/i,'關電器用 turn off。']];
+function check(t){const o=[];LINT.forEach(([r,m])=>{const x=t.match(r);if(x)o.push([x[0],m])});const x=t.match(/(^|[\s(])i([\s,.']|$)/);if(x)o.push(['i','「我」的 I 永遠大寫。']);t.split(/(?<=[.!?])\s+|\n+/).forEach(s=>{s=s.trim();if(/^[a-z]/.test(s)&&s.split(' ').length>2)o.push([s.slice(0,24),'句子開頭要大寫。'])});const d=t.match(/\b(\w+) \1\b/i);if(d&&!/^(that|had)$/i.test(d[1]))o.push([d[0],'同一個字重複了。']);const e=t.match(/[^\x00-\x7F’‘“”—–éÉ€£\s]+/);if(e)o.push([e[0].slice(0,12),'出現全形字或中文，英文寫作請用半形標點。']);return o}
+function task(i){const w=WRITINGS[i];if(!w)return go('#/write/task');view(`${back('#/write/task','寫作任務')}<h1>${w.t}</h1><p class="lead">${w.i}</p><div class="ex"><p class="muted small">可用句型</p>${w.h.map(x=>`<p class="en">${esc(x)}</p>`).join('')}</div><textarea id="tx" lang="en" style="min-height:260px" aria-label="你的文章"></textarea><p class="muted small" id="wc"></p><div class="row"><button class="btn main" id="ck">檢查</button><button class="btn" id="mo">看範文</button><button class="btn quiet" id="cp">複製給 AI 批改</button></div><div id="res"></div><div id="mod" class="block" hidden><h3>範文</h3><div class="prose en" style="margin-top:10px"><p>${en(w.a)}</p></div></div>`,w.t);
+  const tx=$('#tx');tx.value=S.draft['w'+i]||'';const cnt=()=>(tx.value.match(/[A-Za-z0-9'’\-]+/g)||[]).length;const wc=()=>$('#wc').textContent=`${cnt()} 字，建議至少 ${w.w} 字。草稿會自動儲存。`;wc();let tm;tx.oninput=()=>{wc();clearTimeout(tm);tm=setTimeout(()=>{S.draft['w'+i]=tx.value;save()},400)};onLeave(()=>{clearTimeout(tm);S.draft['w'+i]=tx.value;save()});
+  $('#ck').onclick=()=>{const t=tx.value;if(!t.trim()){toast('先寫一點內容');return}const low=t.toLowerCase(),k=w.k.map(([n,v])=>[n,v.some(s=>low.includes(s))]),len=cnt()>=w.w,er=check(t);const ok=len&&k.every(x=>x[1]);
+    $('#res').innerHTML=`<div class="block"><h3>內容</h3><ul class="checks"><li class="${len?'y':''}">字數達到 ${w.w} 字</li>${k.map(([n,y])=>`<li class="${y?'y':''}">${n}</li>`).join('')}</ul><h3>常見錯誤</h3>${er.length?`<ul class="list" style="margin-top:10px">${er.map(([a,m])=>`<li style="padding:10px 4px"><span class="diff" style="font-size:18px"><span class="m">${esc(a)}</span></span>　${m}</li>`).join('')}</ul>`:'<p>沒有發現規則內的錯誤。</p>'}<p class="small muted" style="margin-top:12px">自動檢查只認得一部分常見錯誤，也可能誤判，不能代替老師批改。請再對照範文，或把文章複製給 AI 工具取得完整建議。</p></div>`;
+    if(ok&&!S.done['w'+i]){toast('這篇寫作完成了')}if(ok){logAnswer('write',true);markDone('w'+i,100,'write')}$('#res').scrollIntoView({block:'nearest'})};
+  $('#mo').onclick=()=>{$('#mod').hidden=!$('#mod').hidden;$('#mo').textContent=$('#mod').hidden?'看範文':'隱藏範文'};
+  $('#cp').onclick=async()=>{const s=`請擔任英文老師，用繁體中文批改以下文章。題目：${w.i}\n程度：${LEVELS[w.l].cefr}\n請依序提供：1. 逐句修正與原因 2. 更自然的說法 3. 整體評語與下一步建議。\n\n${tx.value}`;try{await navigator.clipboard.writeText(s);toast('已複製，貼到你常用的 AI 工具即可')}catch(e){toast('無法自動複製，請手動選取文章複製')}}}
+
+/* 多益模擬 */
+function mock(){view(`<h1>多益模擬練習</h1><p class="lead">縮小版的多益聽讀練習，共 36 題，限時 25 分鐘。題目為自行編寫，結果只看答對率，不能換算成正式多益分數。</p><ul class="lesson"><li>應答問題 8 題</li><li>對話與獨白 2 段，共 6 題</li><li>句子填空 16 題</li><li>短文閱讀 2 篇，共 6 題</li></ul><button class="btn main" id="go">開始模擬</button>${S.log&&S.mock?.length?`<h2>過去的結果</h2><table class="words"><tbody>${S.mock.slice(-8).reverse().map(m=>`<tr><td>${new Date(m.t).toLocaleDateString('zh-TW')}</td><td>聽力 ${m.l}%</td><td>閱讀 ${m.r}%</td><td>總計 ${m.a}%</td></tr>`).join('')}</tbody></table>`:''}`,'多益模擬');$('#go').onclick=runMock}
+function runMock(){const rs=sample(RESPONSES,8),ds=sample(DIALOGS.filter(d=>d.l===4),2),p5=sample(PART5,16),rd=sample(READINGS.filter(r=>r.l===4),2);
+  view(`<div class="top" style="position:sticky;top:0;background:var(--paper);padding:12px 0;z-index:5"><b>多益模擬</b><span id="clock" role="timer" style="margin-left:auto"></span><button class="btn main" id="sub">交卷</button></div><h2>第一部分：應答問題</h2><p class="muted">按播放聽問題，選出最合適的回答。</p><div id="s1"></div><h2>第二部分：對話與獨白</h2>${ds.map((d,k)=>`<div class="row" style="margin-top:18px"><button class="btn" data-d="${k}">${I.play}播放第 ${k+1} 段</button></div><div id="d${k}"></div>`).join('')}<h2>第三部分：句子填空</h2><div id="s3"></div><h2>第四部分：閱讀</h2>${rd.map((r,k)=>`<div class="block"><div class="prose en">${r.b.map(p=>`<p>${esc(p)}</p>`).join('')}</div><div id="r${k}"></div></div>`).join('')}<div id="res"></div>`,'多益模擬');
+  const f1=qform($('#s1'),rs.map(([q,a,b,c])=>['播放問題',[a,b,c],q]),{kind:'mock',instant:false,oen:false});$$('#s1 [data-q]').forEach((b,j)=>$('.ask',b).innerHTML=`${j+1}. <button class="btn" data-say="${esc(rs[j][0])}">${I.play}播放問題</button>`);
+  on('[data-d]',e=>say(ds[+e.dataset.d].d.map(x=>[x[0],x[1]])));const fd=ds.map((d,k)=>qform($('#d'+k),d.q,{kind:'mock',instant:false})),f3=qform($('#s3'),p5,{kind:'mock',instant:false}),fr=rd.map((r,k)=>qform($('#r'+k),r.q,{kind:'mock',instant:false}));
+  const nd=ds.reduce((s,d)=>s+d.q.length,0),nr=rd.reduce((s,r)=>s+r.q.length,0);const all=[f1,...fd,f3,...fr];let over=false;const end=Date.now()+25*60e3;
+  const fin=()=>{if(over)return;over=true;clearInterval(iv);stopSay();const L=f1.submit()+fd.reduce((s,f)=>s+f.submit(),0),R=f3.submit()+fr.reduce((s,f)=>s+f.submit(),0),pl=Math.round(100*L/(8+nd)),pr=Math.round(100*R/(16+nr)),pa=Math.round(100*(L+R)/(24+nd+nr));(S.mock??=[]).push({t:Date.now(),l:pl,r:pr,a:pa});markDone('mock',pa,'mock');$('#sub').remove();$('#clock').textContent='已交卷';
+    $('#res').innerHTML=`<div class="fb"><p><b>聽力答對 ${L} / ${8+nd}（${pl}%），閱讀答對 ${R} / ${16+nr}（${pr}%）</b></p><p>${pl<pr-10?'聽力比閱讀弱，建議多做句子聽寫和應答問題。':pr<pl-10?'閱讀比聽力弱，建議加強文法第四級和多益單字。':'兩邊程度相近，繼續均衡練習。'}往上捲可以看每一題的正解。</p></div><div class="next" style="justify-content:flex-start"><a class="btn main" href="#/home">今天的練習</a></div>`;$('#res').scrollIntoView()};
+  const iv=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000)),c=$('#clock');if(!c)return clearInterval(iv);c.textContent=`剩 ${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s)fin()},500);onLeave(()=>clearInterval(iv));
+  $('#sub').onclick=()=>{const n=all.reduce((s,f)=>s+f.left(),0);if(n&&!confirm(`還有 ${n} 題沒有作答，確定要交卷嗎？`))return;fin()};window.scrollTo(0,0)}
+
+/* 程度檢測：逐級往上，低於標準就停 */
+function place(){view(`<h1>程度檢測</h1><p class="lead">從簡單的單字和文法開始，答對夠多就往上一級，答不出來就停。不會的題目請按「不知道」，不要用猜的，結果才準。</p><button class="btn main" id="go">開始檢測</button>`,'程度檢測');$('#go').onclick=()=>stage(1,[]);
+  const stage=(l,hist)=>{const ws=sample(stageIds(l).filter(i=>!(l>1&&DB.W[i][6]!==l)),6).map(i=>({h:`<div class="ruled ${DB.W[i][0].length>11?'long':''}">${esc(DB.W[i][0])}</div>`,o:[i,...distract(i,l)].map(g1),s:DB.W[i][0]}));const gs=sample(GRAMMAR.filter(g=>g.l===l).flatMap(g=>g.q),3).map(q=>({h:`<p class="ask en">${en(q[0])}</p>`,o:q[1],en:1}));const qs=[...ws,...gs];let k=0,r=0;
+    const step=()=>{if(k===qs.length)return next();const q=qs[k],o=shuffle(q.o.map((t,j)=>[t,j]));view(`<div class="top"><button class="btn quiet" id="quit">離開</button><div class="bar"><i style="width:${100*k/qs.length}%"></i></div><span class="muted">第 ${l} 級，${k+1} / ${qs.length}</span></div><div class="q">${q.h}<div class="opts">${o.map(([t],j)=>`<button class="opt" data-k="${j}"><kbd>${j+1}</kbd><span class="${q.en?'en':''}">${esc(t)}</span></button>`).join('')}<button class="opt" data-k="x"><kbd>5</kbd><span>不知道</span></button></div></div>`,'程度檢測');$('#quit').onclick=()=>go('#/home');const bs=$$('.opt',main);const pick=b=>{if(b.dataset.k!=='x'&&o[+b.dataset.k][1]===0)r++;k++;step()};bs.forEach(b=>b.onclick=()=>pick(b));T.keys=e=>{const b=bs[+e.key-1];if(b){e.preventDefault();pick(b)}}};
+    const next=()=>{T.keys=null;hist.push(r);if(r>=7&&l<5)return stage(l+1,hist);const rec=l;view(`<h1>建議從「${LEVELS[rec].n}」開始</h1><p class="lead">${LEVELS[rec].cefr}。這是用少量題目估計的起點，覺得太難或太簡單，隨時可以更換。</p><table class="words" style="max-width:460px"><tbody>${hist.map((h,j)=>`<tr><td>${LEVELS[j+1].n}</td><td>答對 ${h} / 9</td></tr>`).join('')}</tbody></table><div class="next" style="justify-content:flex-start"><button class="btn main" id="ok">從這裡開始</button><button class="btn" id="re">重新檢測</button></div>`,'檢測結果');$('#ok').onclick=()=>{S.set.level=rec;lvSel=null;save();go('#/home')};$('#re').onclick=place};step()}}
+
+/* 我的紀錄 */
+function me(){const ids=Object.values(S.w),ln=ids.filter(r=>r[0]).length,ms=ids.filter(r=>r[0]>=4).length;let a=0,c=0;Object.values(S.log).forEach(l=>{a+=l.a;c+=l.c});const t=today(),wd=new Date().getDay();const start=t-wd-28;
+  view(`<h1>我的紀錄</h1><dl class="facts"><div><dt>學過的單字</dt><dd>${ln}</dd></div><div><dt>熟練的單字</dt><dd>${ms}</dd></div><div><dt>作答題數</dt><dd>${a}</dd></div><div><dt>答對率</dt><dd>${a?Math.round(100*c/a)+'%':'尚無'}</dd></div><div><dt>連續練習</dt><dd>${streak()} 天</dd></div></dl>
+   <h2>最近五週</h2><div class="cal">${'日一二三四五六'.split('').map(d=>`<span class="muted">${d}</span>`).join('')}${Array.from({length:35},(_,k)=>{const d=start+k,dt=new Date(d*864e5),n=S.log[d]?.a||0;return d>t?'<span></span>':`<div class="${n?'on':''}" title="${dt.getUTCMonth()+1}/${dt.getUTCDate()}：${n} 題">${dt.getUTCDate()}</div>`}).join('')}</div>
+   <h2>設定</h2><div class="set"><label for="lv">我的程度</label><select id="lv">${[1,2,3,4,5].map(l=>`<option value="${l}" ${l===level()?'selected':''}>${LEVELS[l].n}</option>`).join('')}</select><label for="dl">每次學幾個新字</label><select id="dl">${[5,10,15,20].map(n=>`<option ${n===S.set.daily?'selected':''}>${n}</option>`).join('')}</select><label for="vo">朗讀語音</label><select id="vo"><option value="">自動選擇</option>${VOICES.map(v=>`<option ${v.name===S.set.voice?'selected':''} value="${esc(v.name)}">${esc(v.name)}（${v.lang}）</option>`).join('')}</select><label for="ra">朗讀速度</label><select id="ra">${[[.7,'慢'],[.8,'稍慢'],[.9,'標準'],[1,'接近母語者'],[1.15,'快']].map(([v,n])=>`<option value="${v}" ${v===S.set.rate?'selected':''}>${n}</option>`).join('')}</select><span></span><button class="btn" data-say="Hello! Let's learn English together." style="width:fit-content">${I.play}試聽</button></div>
+   ${standalone?'':`<h2>加到手機主畫面</h2><p class="muted">${IOS?'用 Safari 開啟，按分享按鈕，選「加入主畫面」。':'在 Chrome 選單選「加到主畫面」或「安裝應用程式」。'}之後從圖示開啟，沒有網路也能練習。${IOS?'加到主畫面後會有自己的一份進度，如果已經開始練習，請先匯出再到主畫面版匯入。':''}</p>`}
+   <h2>備份</h2><p class="muted">進度存在這個瀏覽器裡，清除瀏覽資料會一併刪除。建議定期匯出，換裝置時再匯入。手機和電腦的進度各自獨立，不會自動同步。</p><div class="row"><button class="btn" id="ex">匯出進度</button><button class="btn" id="im">匯入進度</button><input type="file" id="fi" accept="application/json" hidden><a class="btn" href="#/place">重新檢測程度</a><button class="btn quiet" id="rs">清除所有進度</button></div>
+   <h2>資料來源</h2><p class="small muted">單字釋義與音標：ECDICT（MIT 授權），經 OpenCC 轉為繁體並部分改寫。多益與常用字表：TOEIC Service List 1.2、New General Service List 1.2，Browne, C.、Culligan, B.、Phillips, J.（CC BY-SA 4.0）。部分例句：Tatoeba 貢獻者（CC BY 2.0），經 manythings.org 整理。字庫依字頻與考試標記分級，不是官方公布的字表。TOEIC 與 TOEFL 為 ETS 的註冊商標，本程式與 ETS 無關。詳見資料夾內的「說明.md」。</p>`,'我的紀錄');
+  $('#lv').onchange=e=>{S.set.level=+e.target.value;lvSel=null;save();drawNav('me')};$('#dl').onchange=e=>{S.set.daily=+e.target.value;save()};$('#vo').onchange=e=>{S.set.voice=e.target.value;save()};$('#ra').onchange=e=>{S.set.rate=+e.target.value;save()};
+  $('#ex').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=`英文自學簿進度-${new Date().toLocaleDateString('sv')}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+  $('#im').onclick=()=>$('#fi').click();$('#fi').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(o.v!==1||typeof o.w!=='object'||typeof o.log!=='object')throw 0;if(!confirm('匯入後會取代目前的進度，確定嗎？'))return;S={...blank(),...o,set:{...blank().set,...o.set}};save();toast('進度已匯入');route()}catch(x){toast('這個檔案不是匯出的進度檔')}e.target.value=''};
+  $('#rs').onclick=()=>{if(confirm('確定要清除所有進度嗎？清除後無法復原，建議先匯出備份。')){S=blank();save();toast('進度已清除');go('#/home')}}}
+
+/* ============ 路由與全域事件 ============ */
+function route(){leave.forEach(f=>f());leave=[];stopSay();T.keys=null;hidePop();const[k,...a]=(location.hash.replace(/^#\/?/,'')||'home').split('/');const f=Object.hasOwn(P,k)?P[k]:P.home;drawNav(k in P?k:'home');f(...a);window.scrollTo(0,0)}
+function hidePop(){$('#pop').hidden=true}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const h=e.target.closest('a[href^="#/"]');if(h&&h.getAttribute('href')===location.hash){e.preventDefault();route();return} // 練習不會改網址，回到同一頁時要重畫
+  const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say);return}
+  const ad=e.target.closest('[data-add]');if(ad){addReview(+ad.dataset.add);ad.disabled=true;ad.textContent='已在複習';return}
+  const w=e.target.closest('.w');if(w&&!e.target.closest('button')){const t=w.textContent,i=find(t),p=$('#pop');p.innerHTML=i===undefined?`<b>${esc(t)}</b> ${sayBtn(t)}<p class="muted">字庫裡沒有這個字，可能是人名或專有名詞。</p>`:`<b>${esc(DB.W[i][0])}</b> ${sayBtn(DB.W[i][0])}<p>${esc(DB.W[i][2])}</p><button class="btn quiet" data-add="${i}" ${boxOf(i)?'disabled':''}>${boxOf(i)?'已在複習':'加入複習'}</button>`;p.hidden=false;const r=w.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-302))+'px';p.style.top=r.bottom+scrollY+8+'px';return}
+  if(!e.target.closest('#pop'))hidePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();if(T.keys&&/^[1-5]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey)T.keys(e)});
+route();
+/* 離線使用與加到主畫面 */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch?.(()=>{});
