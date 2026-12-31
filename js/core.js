@@ -14,7 +14,7 @@ const LEVELS=[null,
 const KEY='english-notebook-v1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
-const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000'},w:{},done:{},log:{},peers:{},mock:[],draft:{}});
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000'},w:{},done:{},log:{},peers:{},mock:[],wrong:{},draft:{}});
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
@@ -47,6 +47,7 @@ function cleanProgress(o){
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
+  each(o.wrong,2000,(k,v)=>{if(/^([glr]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
   return r}
 /* 匯入：換一個新代號，檔案原本的練習量歸在原裝置名下 */
@@ -65,6 +66,21 @@ function cloudCopy(p=S){const peers={...p.peers};const own=Object.fromEntries(Ob
 /* ---------- 間隔複習：答對就拉長間隔，答錯重來 ---------- */
 const GAP=[0,1,3,7,14,30,60,120];
 const st=i=>S.w[DB.W[i][0]];
+/* ---------- 錯題本：[答對次數 0-3, 下次日期, 答錯次數]。隔 1、3、7 天各考一次，三次都答對就算克服 ----------
+   題目用「類型＋位置」辨識，所以教材只能加在最後面，不能插入或調換順序 */
+const WGAP=[1,3,7],QKEY=new Map(),QOF=new Map();
+const regQ=(k,q,o)=>{QKEY.set(q,k);QOF.set(k,{q,...o})};
+GRAMMAR.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`g${i}.${j}`,q,{t:'g',i,n:g.t,h:'#/grammar/'+i})));
+DIALOGS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`l${i}.${j}`,q,{t:'l',i,n:g.t,h:'#/listen/dialog/'+i})));
+READINGS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`r${i}.${j}`,q,{t:'r',i,n:g.t,h:'#/read/'+i})));
+RESPONSES.forEach((q,i)=>regQ('a'+i,q,{t:'a',i,n:'應答問題',h:'#/listen/reply'}));
+PART5.forEach((q,i)=>regQ('p'+i,q,{t:'p',i,n:'多益句子填空',h:'#/mock'}));
+function markQ(q,ok){const k=QKEY.get(q);if(!k)return;const r=S.wrong[k],t=today();
+  if(!ok)S.wrong[k]=[0,t+1,(r?.[2]||0)+1];
+  else if(r&&r[0]<3&&r[1]<=t){r[0]++;r[1]=t+(WGAP[r[0]]||0)}else return;
+  save()}
+const wrongs=f=>Object.entries(S.wrong).filter(([k,r])=>QOF.has(k)&&f(r)).sort((a,b)=>a[1][1]-b[1][1]||b[1][2]-a[1][2]).map(([k])=>k);
+const wrongOpen=()=>wrongs(r=>r[0]<3), wrongDue=()=>{const t=today();return wrongs(r=>r[0]<3&&r[1]<=t)};
 const boxOf=i=>st(i)?.[0]||0;
 /* 錯過兩次以上、還沒熟練的字，錯越多排越前面 */
 const weak=()=>Object.entries(S.w).filter(([w,r])=>r[3]>=2&&r[0]<5&&IDX.has(w)).sort((a,b)=>b[1][3]-a[1][3]).map(([w])=>IDX.get(w));
