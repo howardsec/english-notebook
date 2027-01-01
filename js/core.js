@@ -47,7 +47,7 @@ function cleanProgress(o){
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrc]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.wrong,2000,(k,v)=>{if(/^([glrck]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-z])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
   return r}
@@ -80,6 +80,8 @@ PART5.forEach((q,i)=>regQ('p'+i,q,{t:'p',i,n:'多益句子填空',h:'#/mock'}));
 function clozeLine(p,j){let t=p.b.find(x=>x.includes(`[${j+1}]`));p.q.forEach((q,k)=>{if(q[2]==='S')t=t.replace(`[${k+1}]`,'\n')});
   return t.replace(/\b((?:Mr|Ms|Mrs|Dr)\.)\s+|([.!?]["”]?)\s+(?=[A-Z"“[(])/g,(m,a,b)=>a?a+' ':b+'\n').split('\n').find(s=>s.includes(`[${j+1}]`)).replace(`[${j+1}]`,'___').trim()}
 PART6.forEach((p,i)=>{p.q=p.q.map(([o,w,g],j)=>g==='S'?[`哪一句最適合放在第 ${j+1} 格？`,o,w,null]:[clozeLine(p,j),o,w,g]);p.q.forEach((q,j)=>regQ(`c${i}.${j}`,q,{t:'c',i,j,n:p.t,h:'#/cloze/'+i}))});
+/* 商務搭配詞：整理成 [挖空的例句, 選項, 解說, 例句中文, 搭配詞, 中文] */
+COLLO.forEach((g,i)=>{g.q=g.c.map(([p,z,s,sz,d,n],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[s.match(/\{(.+?)\}/)[1],...d],`${p}：${z}。${n||''}`,sz,p,z];regQ(`k${i}.${j}`,q,{t:'k',i,j,n:g.t,h:'#/collo/'+i});return q})});
 /* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */
 const rec=(k,ok)=>{S.stat[k]=((S.stat[k]||'')+(ok?1:0)).slice(-20)};
 const statOf=k=>{const s=S.stat[k]||'',n=s.length,r=s.split('1').length-1;return {n,r,p:n?Math.round(100*r/n):0}};
