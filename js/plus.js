@@ -1,0 +1,110 @@
+/* 中斷後接著做、貼上自己的文章、全站搜尋、定期重測。畫面函式在 app.js 載入後才會執行 */
+
+/* ---------- 中斷後接著做：s 是一般練習，m 是多益模擬。只存在這台裝置，不匯出也不同步 ---------- */
+const Resume=(()=>{const K='english-notebook-resume',DAYS=7;
+  const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+  const store=o=>{try{Object.keys(o).length?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K)}catch(e){}};
+  const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+  const good={s:x=>Array.isArray(x.q)&&x.q.length>0&&x.q.length<400&&int(x.i,1,x.q.length)&&int(x.f,0,400)&&int(x.r,0,x.f)&&Array.isArray(x.w)&&typeof x.title==='string'&&/^#\/[\w\/-]*$/.test(x.home)&&/^[a-z]{1,12}$/.test(x.kind),
+    m:x=>Array.isArray(x.q)&&x.q.length===5&&[RESPONSES,DIALOGS,PART5,PART6,READINGS].every((A,k)=>Array.isArray(x.q[k])&&x.q[k].length>0&&x.q[k].every(i=>int(i,0,A.length-1)))&&Array.isArray(x.a)&&x.a.every(Array.isArray)&&int(x.left,1,18e5)};
+  const get=()=>{const o=load(),r={};for(const k of ['s','m'])if(o[k]&&today()-o[k].d<DAYS&&today()>=o[k].d&&good[k](o[k]))r[k]=o[k];return r};
+  const put=(k,x)=>store({...get(),[k]:{...x,d:today()}});
+  const drop=k=>{if(!k)return store({});const o=get();delete o[k];store(o)};
+  /* 一題存成「種類＋內容」，重新打開時照原樣重建 */
+  const build=(items,[t,...a])=>{const w=()=>IDX.get(a[0]);
+    if(t==='w'){const i=w();return i===undefined||!wItem[a[1]]||!LEVELS[a[2]]?null:a[3]?learnItem(a[1],i,a[2]):W(a[1],i,a[2])}
+    if(t==='c'){const i=w();return i===undefined?null:cardItem(items,i)}
+    if(t==='q'){const o=QOF.get(a[0]);if(!o)return null;const s=Object.values(SETS).find(x=>x.k===o.t);return a[1]&&s?s.item(o.q,true):wrongItem(a[0])}
+    if(t==='m'){const m=S.mine[mineAt(String(a[0]))];return m?mItem(m):null}
+    if(t==='s'){const x=T[a[0]]&&DB.X.find(x=>x[0]===a[1]);return x?sentItem(a[0],x):null}
+    if(t==='p')return PHRASES[a[0]]?.[1][a[1]]?phraseItem(a[0],a[1]):null;
+    if(t==='o')return ROLEPLAYS[a[0]]?.r[a[1]]?roleItem(a[0],a[1]):null;
+    if(t==='b')return PAIRS.some(p=>p.includes(a[0])&&p.includes(a[1]))?pairItem(a[0],a[1]):null;
+    return null};
+  return {get,put,drop,
+    keep({title,home,kind,key,items,i,first,right,wrong}){if(!items.every(x=>x.ref))return;
+      put('s',{title,home,kind,key,i:Math.min(i,items.length),f:first,r:right,w:wrong.map(x=>items.indexOf(x)).filter(x=>x>=0),q:items.map(x=>x.retry?['r',...x.ref]:x.ref)})},
+    start(k){const o=get()[k];if(!o){drop(k);toast('這份練習已經無法接續');return route()}
+      if(k==='m')return runMock(o);
+      const items=[];let bad=false;for(const r of o.q){let x=null;try{x=r[0]==='r'?build(items,r.slice(1)):build(items,r)}catch(e){}if(!x){bad=true;break}items.push(r[0]==='r'?{...x,retry:true}:x)}
+      if(bad){drop(k);toast('這份練習的內容已經更新，無法接續');return route()}
+      session({title:o.title,home:o.home,kind:o.kind,key:typeof o.key==='string'?o.key:undefined,items,at:o})},
+    box(only){const o=get();return ['s','m'].filter(k=>o[k]&&(!only||only===k)).map(k=>{const x=o[k],n=k==='m'?x.a.flat().filter(v=>v!=null).length:0;
+      return `<div class="fb keep"><p><b>上次還沒做完：${esc(k==='m'?'多益模擬':x.title)}</b></p><p>${k==='m'?`已經作答 ${n} 題，還剩 ${Math.max(1,Math.round(x.left/6e4))} 分鐘。`:`做完 ${x.i} 題，共 ${x.q.length} 題。`}</p><div class="row"><button class="btn main" data-rz="${k}">接著做</button><button class="btn quiet" data-rx="${k}">不做了</button></div></div>`}).join('')},
+    bind(){on('[data-rz]',e=>Resume.start(e.dataset.rz));on('[data-rx]',e=>{drop(e.dataset.rx);e.closest('.keep').remove()})}}})();
+
+/* ---------- 貼上自己的文章：另外存放，不放進進度檔，也不會同步 ---------- */
+const Docs=(()=>{const K='english-notebook-docs',MAX=20,LEN=20000;
+  const ok=d=>d&&/^[0-9a-f]{16}$/.test(d.id)&&typeof d.t==='string'&&Array.isArray(d.b)&&d.b.length&&d.b.every(x=>typeof x==='string')&&Number.isInteger(d.d);
+  const all=()=>{try{const a=JSON.parse(localStorage.getItem(K));return Array.isArray(a)?a.filter(ok).slice(0,MAX):[]}catch(e){return []}};
+  const store=a=>{try{a.length?localStorage.setItem(K,JSON.stringify(a)):localStorage.removeItem(K);return true}catch(e){return false}};
+  /* 空行分段；同一段裡太長而被硬切的行接回去 */
+  const split=s=>s.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u00a0]+/g,' ').split(/\n\s*\n/).flatMap(p=>{const r=[];let long=false;for(const l of p.split('\n').map(x=>x.replace(/ +/g,' ').trim()).filter(Boolean)){if(long)r[r.length-1]+=' '+l;else r.push(l);long=l.length>=60&&!/[.!?:]$/.test(l)}return r});
+  return {MAX,LEN,all,get:id=>all().find(d=>d.id===id),clear:()=>store([]),remove:id=>store(all().filter(d=>d.id!==id)),
+    add(t,s){const b=split(s.slice(0,LEN)),a=all();if((b.join(' ').match(/[A-Za-z]{2,}/g)||[]).length<5)return 'few';if(a.length>=MAX)return 'full';const d={id:newId(),t:oneLine(t,80)||oneLine(b[0],60),b,d:today()};return store([d,...a])?d:'space'}}})();
+/* 文章分析：估計難度，挑出還沒學過、和目前程度相近或更難的字 */
+function docInfo(d){const seen=new Map(),other=new Set();let n=0;const cover=[0,0,0,0,0,0];
+  d.b.forEach(p=>sentences(p).forEach(s=>(s.match(/[A-Za-z][A-Za-z'’-]*/g)||[]).forEach(w=>{n++;const i=find(w);if(i!==undefined){cover[DB.W[i][6]]++;if(!seen.has(i))seen.set(i,w);return}
+    if(/^[A-Z]/.test(w)){cover[1]++;return} // 字庫沒有又大寫，多半是人名、地名，不算難字
+    if(w.length>2)other.add(w.toLowerCase())})));
+  let lv=5,sum=0;for(let l=1;l<6;l++){sum+=cover[l];if(sum>=n*.95){lv=l;break}}
+  return {n,lv,fresh:[...seen.keys()].filter(i=>!boxOf(i)&&DB.W[i][6]>=level()-1).sort((a,b)=>DB.W[b][6]-DB.W[a][6]),other:[...other].filter(w=>mineAt(w)<0&&MWORD.test(w)).slice(0,30)}}
+function docPage(id,sub){const d=id&&Docs.get(id);
+  if(id&&!d)return go('#/doc');
+  if(!d){const L=Docs.all();view(`${back('#/read','閱讀')}<h1>自己的文章</h1><p class="lead">貼上英文郵件、新聞或課文，就能點字查意思、聽朗讀、整篇跟讀，並挑出生字。</p>
+    <form id="df"><label for="dt">標題（可不填）</label><input type="text" id="dt" maxlength="80" autocomplete="off"><label for="db">英文內容</label><textarea id="db" lang="en" rows="8" maxlength="${Docs.LEN}" spellcheck="false"></textarea><div class="row"><button class="btn main">開始閱讀</button></div><p class="small muted" id="dh" role="status"></p></form>
+    <p class="small muted">文章只存在這台裝置的瀏覽器，不會上傳，也不會放進匯出的進度檔。朗讀只用裝置內建的離線語音。最多 ${Docs.MAX} 篇，每篇 ${Docs.LEN.toLocaleString()} 個字元。公司的機密內容，請先確認規定再貼上。</p>
+    ${L.length?`<h2>我的文章（${L.length}）</h2><ul class="list">${L.map(x=>`<li><a class="item" href="#/doc/${x.id}"><span><span class="en">${esc(x.t)}</span><small>${new Date(x.d*864e5).toLocaleDateString('zh-TW',{timeZone:'UTC'})}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join('')}</ul>`:''}`,'自己的文章');
+    $('#df').onsubmit=e=>{e.preventDefault();const r=Docs.add($('#dt').value,$('#db').value);if(typeof r==='object')return go('#/doc/'+r.id);$('#dh').textContent={few:'內容太短，請貼上至少五個英文單字。',full:`最多 ${Docs.MAX} 篇，請先刪除不需要的文章。`,space:'瀏覽器的儲存空間不足，請先刪除舊文章。'}[r]};return}
+  localOnly=true;onLeave(()=>{localOnly=false});
+  if(sub==='follow')return followView(d,{h:'#/doc/'+d.id,n:d.t});
+  const f=docInfo(d),wl=f.fresh.slice(0,60);
+  view(`${back('#/doc','自己的文章')}<h1 class="en" lang="en">${esc(d.t)}</h1><p class="muted">${f.n} 字，估計難度：${LEVELS[f.lv].n}</p><div class="row" style="margin-bottom:16px"><button class="btn" id="pa">${I.play}朗讀全文</button><button class="btn quiet" id="st">停止</button><a class="btn" href="#/doc/${d.id}/follow">整篇跟讀</a></div>
+   <div class="prose en" lang="en">${d.b.map(p=>`<p>${en(p)}</p>`).join('')}</div>
+   <h2>這篇的生字（${f.fresh.length}）</h2>${wl.length?`<p class="muted">和你的程度相近或更難、還沒學過的字，較難的排前面。</p><div class="row" style="margin-bottom:12px"><button class="btn main" id="da">全部加入複習</button></div><table class="words"><tbody>${wl.map(i=>`<tr><td style="width:52px">${sayBtn(DB.W[i][0])}</td><td><span class="wd">${esc(DB.W[i][0])}</span></td><td>${esc(DB.W[i][2])}</td><td><button class="btn quiet" data-add="${i}">加入複習</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">沒有和你程度相近或更難的生字。</p>'}
+   ${f.other.length?`<h2>字庫沒有的字</h2><p class="muted">點一下可以加到單字本。</p><div class="row" style="gap:8px">${f.other.map(w=>`<a class="tile" href="#/my/${encodeURIComponent(w)}">${esc(w)}</a>`).join('')}</div>`:''}
+   <div class="next" style="justify-content:flex-start"><button class="btn quiet" id="dd">刪除這篇文章</button></div>`,d.t);
+  $('#pa').onclick=()=>say(d.b.join(' '));$('#st').onclick=stopSay;
+  if($('#da'))$('#da').onclick=e=>{let n=0;wl.forEach(i=>{if(addReview(i))n++});$$('[data-add]',main).forEach(b=>{b.disabled=true;b.textContent='已在複習'});e.target.disabled=true;toast(`已加入 ${n} 個字，今天就能複習`)};
+  $('#dd').onclick=()=>{if(!confirm(`要刪除「${d.t}」嗎？刪除後無法復原。`))return;Docs.remove(d.id);toast('已刪除');go('#/doc')}}
+
+/* ---------- 全站搜尋 ---------- */
+function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x00-\x7f]/.test(q),G=[];if(!q||(!zh&&q.length<2&&!/^[ai]$/.test(q)))return G;
+  const re=zh?null:new RegExp('(^|[^a-z])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),has=(...a)=>a.some(s=>zh?s.includes(q):re.test(s.toLowerCase().replace(/’/g,"'")));
+  const put=(t,L)=>{if(L.length)G.push([t,L])},link=(h,a,b)=>({h,a,b});
+  const sense=i=>DB.W[i][2].replace(/（.*?）/g,'').split(/[；，、　\s]/).some(x=>x===q)?0:1;
+  let w;if(zh)w=DB.W.flatMap((x,i)=>x[2].includes(q)?[i]:[]).map((i,k)=>[i,sense(i),k]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+  else{const ex=find(q);w=[...new Set([...(ex!==undefined?[ex]:[]),...DB.W.flatMap((x,i)=>x[0].toLowerCase().startsWith(q)?[i]:[])])]}
+  put('單字',w.map(i=>({w:i})));
+  put('我的單字本',S.mine.filter(m=>has(m[0],m[1],m[2])).map(m=>link('#/my',m[0],m[1])));
+  for(const k of ['collo','phrasal','syn'])put(SETS[k].n,SETS[k].A.flatMap((g,i)=>g.c.filter(c=>k==='syn'?has(c[0],c[1],c[2]):has(c[0],c[1])).map(c=>link(`#/${k}/${i}`,k==='syn'?c[0]+' ＝ '+c[1]:c[0],k==='syn'?c[2]:c[1]))));
+  put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
+  put('文法',GRAMMAR.flatMap((g,i)=>{const hit=has(g.t)?'':[...g.p,...g.x.flat()].find(x=>has(x));return hit===undefined?[]:[{h:'#/grammar/'+i,z:g.t,b:hit||LEVELS[g.l].n}]}));
+  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[])]);
+  put('例句',DB.X.filter(x=>zh?x[1].includes(q):re.test(x[0].toLowerCase())).sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length).slice(0,60).map(x=>({s:x})));
+  return G}
+function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catch(e){}
+  view(`<h1>搜尋</h1><input type="search" id="fq" aria-label="搜尋英文或中文" placeholder="輸入英文或中文" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q0)}"><div id="fr" aria-live="polite"></div>`,'搜尋');
+  const row=x=>x.w!==undefined?`<li class="fw">${sayBtn(DB.W[x.w][0])}<div><b class="en" lang="en">${esc(DB.W[x.w][0])}</b> <span>${esc(DB.W[x.w][2])}</span></div><button class="btn quiet" data-add="${x.w}" ${boxOf(x.w)?'disabled':''}>${boxOf(x.w)?'已在複習':'加入複習'}</button></li>`
+    :x.s?`<li class="fw">${sayBtn(x.s[0],'播放例句')}<div><p class="en" lang="en">${en(x.s[0])}</p><p class="muted small">${esc(x.s[1])}</p></div></li>`
+    :`<li><a class="item" href="${x.h}"><span>${x.a?`<span class="en" lang="en">${esc(x.a)}</span>`:esc(x.z)}<small>${esc(x.b)}</small></span><span class="go" aria-hidden="true">›</span></a></li>`;
+  const draw=()=>{const q=$('#fq').value.trim(),G=findAll(q);
+    $('#fr').innerHTML=G.length?G.map(([t,L],k)=>`<h2>${t}（${t==='例句'&&L.length>=60?'60 筆以上':L.length}）</h2><ul class="list">${L.slice(0,5).map(row).join('')}</ul>${L.length>5?`<button class="btn quiet" data-mr="${k}">顯示更多</button>`:''}`).join('')
+      :!q?'<p class="muted">可以搜尋單字、搭配詞、片語、同義字、不規則動詞、文法、文章和例句。</p>':`<p class="muted">${q.length<2&&!/[^\x00-\x7f]/.test(q)?'請至少輸入兩個字母。':'找不到相關內容，換個字試試。'}</p>${q.length>1&&MWORD.test(q)?`<a class="btn" href="#/my/${encodeURIComponent(q)}">加到我的單字本</a>`:''}`;
+    on('[data-mr]',e=>{const k=+e.dataset.mr;e.previousElementSibling.innerHTML=G[k][1].slice(0,60).map(row).join('');e.remove()})};
+  let tm;$('#fq').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('#fq'))draw()},160)};onLeave(()=>clearTimeout(tm));
+  /* 點進結果再返回時，保留搜尋的字 */
+  $('#fq').onchange=()=>{try{const q=$('#fq').value.trim();history.replaceState(null,'','#/find'+(q?'/'+encodeURIComponent(q):''))}catch(e){}};
+  draw();if(!q0)$('#fq').focus({preventScroll:true})}
+
+/* ---------- 定期重測：距離上次檢測滿 30 天，在首頁提醒 ---------- */
+const PLACE_GAP=30;
+const dayText=d=>{const x=new Date(d*864e5);return `${x.getUTCFullYear()}/${x.getUTCMonth()+1}/${x.getUTCDate()}`};
+function retestDays(){const first=Math.min(...allDays().map(Number).filter(d=>dayAll(d).a)),base=Math.max(S.place.at(-1)?.t||(Number.isFinite(first)?first:today()),S.set.ask||0);return today()-base}
+function retestBox(){if(!S.set.level||retestDays()<PLACE_GAP)return '';const p=S.place.at(-1);
+  return `<div class="fb keep"><p><b>${p?`距離上次程度檢測已經 ${today()-p.t} 天`:'你已經練習一個月了'}</b></p><p>花五分鐘${p?'重測，看看有沒有進步':'做一次檢測，之後就能比較進步'}。</p><div class="row"><a class="btn main" href="#/place">開始檢測</a><button class="btn quiet" id="rl">下個月再說</button></div></div>`}
+function bindRetest(){if($('#rl'))$('#rl').onclick=e=>{S.set.ask=today();save();e.target.closest('.keep').remove()}}
+const placeSum=p=>p.h.reduce((a,b)=>a+b,0);
+function placeDiff(a,b){const d=b.l-a.l,s=placeSum(b)-placeSum(a),w=`上次（${dayText(a.t)}）`;return d>0?`比${w}高 ${d} 級`:d<0?`比${w}低 ${-d} 級，題目是隨機抽的，可以過幾天再測一次`:s>0?`和${w}同一級，多答對 ${s} 題`:s<0?`和${w}同一級，少答對 ${-s} 題`:`和${w}一樣`}
+function placeTable(){if(!S.place.length)return '';const L=S.place.map((p,i)=>[p,S.place[i-1]]).slice(-6).reverse();
+  return `<h2>程度檢測</h2><table class="res"><tbody>${L.map(([p,q])=>`<tr><td>${dayText(p.t)}</td><td>${LEVELS[p.l].n}</td><td>答對 ${placeSum(p)} / ${p.h.length*9}</td></tr>`).join('')}</tbody></table><p class="muted small" style="margin-top:8px">${L[0][1]?'最近一次'+placeDiff(L[0][1],L[0][0])+'。':`滿 ${PLACE_GAP} 天後，首頁會提醒你再測一次。`}</p>`}

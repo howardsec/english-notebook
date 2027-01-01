@@ -251,3 +251,8 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var
 .irr th{text-align:left;font-size:calc(14px*var(--z));color:var(--soft)}.irr td:first-child{width:auto!important}.irr td small{display:block;color:var(--soft)}.irr td.en,.irr td b{font-size:calc(18px*var(--z));overflow-wrap:normal}.irr .nt td{border-top:0;padding-top:0}
 @media(max-width:480px){.irr td,.irr th{padding-left:3px!important;padding-right:3px!important}.irr td.en,.irr td b{font-size:calc(17px*var(--z))}}
 @media(max-width:350px){.irr td.en,.irr td b{font-size:calc(15.5px*var(--z))}}
+/* 接著做、自己的文章與搜尋 */
+.hd{margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hd h1{min-width:0}.hd .btn{flex:none}.keep{margin:0 0 18px}.keep .row{margin-top:10px}
+#df label{display:block;margin:12px 0 6px}#df input,#df textarea{width:100%}#df .row{margin-top:12px}.prose{overflow-wrap:anywhere}#fq{width:100%}
+.fw{display:flex;gap:6px;align-items:center;padding:10px 0}.fw>div{flex:1;min-width:0;overflow-wrap:anywhere}.fw p{margin:0}.fw .btn{flex:none;padding:5px 12px}
+h1,.back,.item>span{overflow-wrap:anywhere}.item>span{min-width:0}
