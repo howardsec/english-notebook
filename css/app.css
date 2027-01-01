@@ -197,8 +197,9 @@ textarea{min-height:110px;line-height:1.7;font-size:calc(18px*var(--z))}
   .busy #main{padding-bottom:0}
   .opt{min-height:52px}
   .opt kbd{display:none}
-  .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
-  .seg button{white-space:nowrap;min-height:46px;flex:none}
+  /* 分頁按鈕排成格子，不用左右滑就看得到全部 */
+  .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(94px*var(--z)),1fr));width:100%;background:var(--card)}
+  .seg button,.seg button+button{min-height:46px;padding:8px 4px;border:0;box-shadow:inset -1px -1px 0 var(--rule)}
   .today a{grid-template-columns:40px 1fr auto}
   .shelf{grid-template-columns:1fr;gap:10px}
   .book{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:10px 12px}
@@ -260,3 +261,4 @@ h1,.back,.item>span{overflow-wrap:anywhere}.item>span{min-width:0}
 .say{max-width:88%;border-radius:8px;padding:10px 14px;margin:14px 0;background:var(--card);border:1.5px solid var(--rule);overflow-wrap:anywhere}.say.me{margin-left:auto;background:var(--okbg);border-color:transparent}.say p{margin:0}.say .en{font-size:calc(20px*var(--z))}
 .gap.err{border-bottom:2px solid var(--red);padding:1px 4px;white-space:normal}.bad{color:var(--redt);text-decoration-thickness:1.5px}.tile.hit{border-color:var(--green);background:var(--okbg)}.tile.miss{border-color:var(--red);color:var(--redt)}.tile:disabled{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hf{display:flex;gap:8px}.hf input{min-width:0;flex:1}.hf .btn{flex:none}
