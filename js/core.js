@@ -14,7 +14,7 @@ const LEVELS=[null,
 const KEY='english-notebook-v1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
-const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000'},w:{},done:{},log:{},peers:{},mock:[],wrong:{},draft:{}});
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},draft:{}});
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
@@ -40,7 +40,7 @@ function cleanProgress(o){
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null,int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,each=(x,n,f)=>{for(const [k,v] of Object.entries(obj(x)||{}).slice(0,n))if(!(k in {}))f(k,v)};
   if(!obj(o)||o.v!==1||!obj(o.w)||!obj(o.log))return null;
   const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
-  if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
+  if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if(['auto','light','dark'].includes(s.theme))r.set.theme=s.theme;if([1,2,3].includes(s.size))r.set.size=s.size;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
   each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
   each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-z]\d{1,4})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
   const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,40,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
@@ -48,6 +48,7 @@ function cleanProgress(o){
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
   each(o.wrong,2000,(k,v)=>{if(/^([glr]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-z])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
   return r}
 /* 匯入：換一個新代號，檔案原本的練習量歸在原裝置名下 */
@@ -75,9 +76,15 @@ DIALOGS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`l${i}.${j}`,q,{t:'l',i,n:g.t,h:'
 READINGS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`r${i}.${j}`,q,{t:'r',i,n:g.t,h:'#/read/'+i})));
 RESPONSES.forEach((q,i)=>regQ('a'+i,q,{t:'a',i,n:'應答問題',h:'#/listen/reply'}));
 PART5.forEach((q,i)=>regQ('p'+i,q,{t:'p',i,n:'多益句子填空',h:'#/mock'}));
-function markQ(q,ok){const k=QKEY.get(q);if(!k)return;const r=S.wrong[k],t=today();
+/* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */
+const rec=(k,ok)=>{S.stat[k]=((S.stat[k]||'')+(ok?1:0)).slice(-20)};
+const statOf=k=>{const s=S.stat[k]||'',n=s.length,r=s.split('1').length-1;return {n,r,p:n?Math.round(100*r/n):0}};
+const topicOf=o=>o.t==='g'?o.i:o.t==='p'?P5TOPIC[o.i]:undefined;
+function markQ(q,ok){const k=QKEY.get(q);if(!k)return;const r=S.wrong[k],t=today(),o=QOF.get(k),g=topicOf(o);
+  /* 今天才答錯、剛看過解說的題目，馬上重做答對不算進弱點分析 */
+  if(!(ok&&r&&r[0]===0&&r[1]===t+1)){if(g!==undefined)rec('g'+g,ok);if(o.t!=='g')rec('t'+o.t,ok)}
   if(!ok)S.wrong[k]=[0,t+1,(r?.[2]||0)+1];
-  else if(r&&r[0]<3&&r[1]<=t){r[0]++;r[1]=t+(WGAP[r[0]]||0)}else return;
+  else if(r&&r[0]<3&&r[1]<=t){r[0]++;r[1]=t+(WGAP[r[0]]||0)}
   save()}
 const wrongs=f=>Object.entries(S.wrong).filter(([k,r])=>QOF.has(k)&&f(r)).sort((a,b)=>a[1][1]-b[1][1]||b[1][2]-a[1][2]).map(([k])=>k);
 const wrongOpen=()=>wrongs(r=>r[0]<3), wrongDue=()=>{const t=today();return wrongs(r=>r[0]<3&&r[1]<=t)};
