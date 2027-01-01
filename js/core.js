@@ -57,7 +57,7 @@ function cleanProgress(o){
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsix]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbef]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-z])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
   if(int(s.ask,0,D))r.set.ask=s.ask;
@@ -108,6 +108,12 @@ IRREG.forEach((g,i)=>{g.q=g.v.flatMap(([b,p,pp,z,n],j)=>[p,pp].map((f,k)=>{const
   const wrong=[...new Set([...(/^(be|wake)$/.test(b)?[]:[edForm(b)]),...other,b,ingForm(b),sForm(b)])].filter(x=>!ok.includes(x)).slice(0,3);
   const q=[`${b} → ___（${k?'過去分詞':'過去式'}）`,[ok[0],...wrong],`${[b,p,pp].join('、')}：${z}。${n||''}`,z,b,k,ok];regQ(`i${i}.${2*j+k}`,q,{t:'i',i,n:g.t,h:'#/irreg/'+i});return q}))});
 CHARTS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`x${i}.${j}`,q,{t:'x',i,n:g.t,h:'#/listen/graph/'+i})));
+/* 易混淆字：每組考兩題，偶數考第一個字、奇數考第二個字 */
+CONF.forEach((g,i)=>{g.q=g.c.flatMap(([a,az,b,bz,tip,x,y],j)=>[x,y].map(([s,sz],k)=>{const q=[s.replace(/\{.+?\}/,'___'),k?[b,a]:[a,b],`${a}：${az}；${b}：${bz}。${tip}`,sz,k?b:a,k?bz:az];regQ(`f${i}.${2*j+k}`,q,{t:'f',i,n:g.t,h:'#/conf/'+i});return q}))});
+/* 中式英文改錯：[挖空的句子, 選項, 解說, 中文, 正確說法, 中文, 錯誤說法] */
+ERR.forEach((g,i)=>{g.q=g.c.map(([z,s,ok,d,w],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[ok,...d],w,z,ok,z,s.match(/\{(.+?)\}/)[1]];regQ(`e${i}.${j}`,q,{t:'e',i,n:g.t,h:'#/err/'+i});return q})});
+/* 選擇式對話：每一步是一題，最適合的回答是正解 */
+CHOICE.forEach((g,i)=>Object.keys(g.n).forEach((k,j)=>{const n=g.n[k];if(n.end)return;const best=n.o.find(o=>o[2]===2);n.q=[n.p[0],[best[0],...n.o.filter(o=>o!==best).map(o=>o[0])],best[3],n.p[1]];regQ(`b${i}.${j}`,n.q,{t:'b',i,n:g.t,h:'#/speak/choose/'+i})}));
 /* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */
 const rec=(k,ok)=>{S.stat[k]=((S.stat[k]||'')+(ok?1:0)).slice(-20)};
 const statOf=k=>{const s=S.stat[k]||'',n=s.length,r=s.split('1').length-1;return {n,r,p:n?Math.round(100*r/n):0}};

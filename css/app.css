@@ -256,3 +256,7 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var
 #df label{display:block;margin:12px 0 6px}#df input,#df textarea{width:100%}#df .row{margin-top:12px}.prose{overflow-wrap:anywhere}#fq{width:100%}
 .fw{display:flex;gap:6px;align-items:center;padding:10px 0}.fw>div{flex:1;min-width:0;overflow-wrap:anywhere}.fw p{margin:0}.fw .btn{flex:none;padding:5px 12px}
 h1,.back,.item>span{overflow-wrap:anywhere}.item>span{min-width:0}
+/* 選擇式對話與改錯 */
+.say{max-width:88%;border-radius:8px;padding:10px 14px;margin:14px 0;background:var(--card);border:1.5px solid var(--rule);overflow-wrap:anywhere}.say.me{margin-left:auto;background:var(--okbg);border-color:transparent}.say p{margin:0}.say .en{font-size:calc(20px*var(--z))}
+.gap.err{border-bottom:2px solid var(--red);padding:1px 4px;white-space:normal}.bad{color:var(--redt);text-decoration-thickness:1.5px}.tile.hit{border-color:var(--green);background:var(--okbg)}.tile.miss{border-color:var(--red);color:var(--redt)}.tile:disabled{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

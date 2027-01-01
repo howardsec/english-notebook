@@ -78,9 +78,11 @@ function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x0
   put('單字',w.map(i=>({w:i})));
   put('我的單字本',S.mine.filter(m=>has(m[0],m[1],m[2])).map(m=>link('#/my',m[0],m[1])));
   for(const k of ['collo','phrasal','syn'])put(SETS[k].n,SETS[k].A.flatMap((g,i)=>g.c.filter(c=>k==='syn'?has(c[0],c[1],c[2]):has(c[0],c[1])).map(c=>link(`#/${k}/${i}`,k==='syn'?c[0]+' ＝ '+c[1]:c[0],k==='syn'?c[2]:c[1]))));
+  put(SETS.conf.n,CONF.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[2],c[3])).map(c=>link('#/conf/'+i,c[0]+' / '+c[2],c[1]+' / '+c[3]))));
+  put(SETS.err.n,ERR.flatMap((g,i)=>g.c.flatMap((c,j)=>{const full=g.q[j][0].replace('___',c[2]);return has(c[0],full,c[1].replace(/[{}]/g,''))?[link('#/err/'+i,full,c[0])]:[]})));
   put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
   put('文法',GRAMMAR.flatMap((g,i)=>{const hit=has(g.t)?'':[...g.p,...g.x.flat()].find(x=>has(x));return hit===undefined?[]:[{h:'#/grammar/'+i,z:g.t,b:hit||LEVELS[g.l].n}]}));
-  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[])]);
+  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[])]);
   put('例句',DB.X.filter(x=>zh?x[1].includes(q):re.test(x[0].toLowerCase())).sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length).slice(0,60).map(x=>({s:x})));
   return G}
 function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catch(e){}
@@ -96,6 +98,23 @@ function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catc
   /* 點進結果再返回時，保留搜尋的字 */
   $('#fq').onchange=()=>{try{const q=$('#fq').value.trim();history.replaceState(null,'','#/find'+(q?'/'+encodeURIComponent(q):''))}catch(e){}};
   draw();if(!q0)$('#fq').focus({preventScroll:true})}
+
+/* ---------- 選擇式對話 ---------- */
+const bItem=Q=>{const [p,o,w,z]=Q,c=CHOICE[QOF.get(QKEY.get(Q)).i];return {t:'choice',qk:1,ref:['q',QKEY.get(Q)],on:ok=>markQ(Q,ok),oen:1,opts:o,head:`<p class="muted">${esc(c.s)}</p><div class="ex"><div class="row" style="flex-wrap:nowrap"><p class="en" style="flex:1" lang="en">${en(p)}</p>${sayBtn(p)}</div><p class="muted">${esc(z)}</p></div><p class="ask">哪個回答最適合？</p>`,why:`<p>${esc(w)}</p>`,sum:`<span class="en">${esc(o[0])}</span>`,snd:o[0]}};
+const RATE=['不太適合','可以，但有更好的說法','很適合'];
+function choosePage(a){const c=/^\d+$/.test(a)?CHOICE[a]:null;if(!c)return go('#/speak/choose');const path=[];
+  const line=(w,t,z,v)=>`<div class="say ${w?'me':''}"><p class="small muted">${w?'你':'對方'}</p><p class="en" lang="en">${en(t)} ${sayBtn(t)}</p><p class="muted small">${esc(z)}</p></div>`;
+  const start=()=>{path.length=0;view(`${back('#/speak/choose','選擇對話')}<h1>${esc(c.t)}</h1><p class="lead">${esc(c.s)}</p><div id="ch"></div>`,c.t);step('a',true)};
+  const step=(k,quiet)=>{const n=c.n[k],box=$('#ch');if(!box)return;if(n.end)return finish(n);
+    const sh=shuffle(n.o);add(box,line(0,n.p[0],n.p[1]));add(box,`<div class="opts" id="co">${sh.map((o,j)=>`<button class="opt en" lang="en" data-o="${j}"><span>${esc(o[0])}</span></button>`).join('')}</div>`);const me=$('#co');
+    if(!quiet){say([[c.v,n.p[0]]]);box.lastElementChild.previousElementSibling.scrollIntoView({block:'start',behavior:'auto'})}
+    on('[data-o]',e=>{if(!me.isConnected)return;const o=sh[e.dataset.o],best=n.o.find(x=>x[2]===2);me.remove();stopSay();path.push([n,o]);logAnswer('speak',o[2]>0);if(o[2]!==1)markQ(n.q,o[2]===2);else save();
+      add(box,line(1,o[0],o[1]));add(box,`<div class="fb ${o[2]?'':'no'}" role="status"><p><b>${RATE[o[2]]}</b></p><p>${esc(o[3])}</p>${o[2]<2?`<p>更好的回答：<span class="en" lang="en">${en(best[0])}</span> ${sayBtn(best[0])}</p>`:''}</div><div class="next" id="cn"><button class="btn main">繼續</button></div>`);
+      const b=$('#cn .btn');b.onclick=()=>{$('#cn').remove();step(o[4])};b.focus({preventScroll:true});$('#cn').scrollIntoView({block:'nearest'})})};
+  const finish=n=>{const good=path.filter(([,o])=>o[2]===2).length,pct=Math.round(100*path.reduce((s,[,o])=>s+o[2],0)/(2*path.length)),nx=CHOICE[+a+1];markDone('b'+a,pct,'speak');
+    add($('#ch'),`<div class="fb ${n.g?'':'no'}" id="ce" role="status"><p><b>結局：${esc(n.end[0])}</b></p><p>${esc(n.end[1])}</p><p>${path.length} 次回答，${good} 次選到最適合的說法。</p></div><div class="next" style="justify-content:flex-start"><button class="btn main" id="ca">${good===path.length?'再玩一次':'再試一次，換個回答'}</button>${nx?`<a class="btn" href="#/speak/choose/${+a+1}">下一段：${esc(nx.t)}</a>`:''}<a class="btn" href="#/speak/choose">返回</a></div>`);
+    $('#ca').onclick=()=>{start();window.scrollTo(0,0)};$('#ce').scrollIntoView({block:'nearest'})};
+  start()}
 
 /* ---------- 定期重測：距離上次檢測滿 30 天，在首頁提醒 ---------- */
 const PLACE_GAP=30;
