@@ -241,3 +241,8 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var
 /* 搭配詞清單 */
 .list+p{margin-top:12px}
 .co>li{display:flex;gap:6px;align-items:flex-start;padding:14px 0}.co>li>div{min-width:0}.co b{font-size:calc(20px*var(--z));margin-right:8px}.co p{margin:3px 0 0}.co .icon{flex:none;margin-top:-4px}
+/* 我的單字本與整篇跟讀 */
+.co>li>div,.fb,.q{overflow-wrap:anywhere}.co>li>div{flex:1}
+.mform input{width:100%}.bulk{margin:10px 0}.bulk summary{cursor:pointer;padding:8px 0}.co .row .btn{padding:5px 14px}#mq{margin-bottom:12px}
+.item:disabled{cursor:default;color:var(--soft)}.item:disabled:hover{background:none}
+.sn{border-radius:4px;padding:2px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sn.cur{background:var(--mark)}.sn.cur .w:hover{background:var(--card)}
