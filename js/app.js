@@ -154,16 +154,17 @@ const P={
 home(){
   if(!S.set.level)return view(`<h1>從哪裡開始？</h1><p class="lead">如果學過一點英文，先做程度檢測，大約五分鐘。完全沒學過，直接從字母和發音開始。之後都可以隨時更換程度。</p>
     <div class="ruled left" lang="en" style="margin:10px 0 28px">Hello!</div><div class="row"><a class="btn main" href="#/place">做程度檢測</a><button class="btn" id="zero">從零開始</button></div><h2>或直接選擇程度</h2>${shelf()}`,'開始'),$('#zero').onclick=()=>{S.set.level=1;save();go('#/sounds')},bindShelf();
-  const l=level(),d=due().length+mineDue().length,u=nextUnit(l),k=dayAll(today()).k;const gi=pickNext(GRAMMAR,'g',l),li=pickNext(DIALOGS,'l',l),ri=pickNext(READINGS,'r',l);const odd=today()%2,plan=dayPlan(today(),l),ui=plan.use==='grammar'?0:pickTopic(SETS[plan.use].A,SETS[plan.use].k),ci=pickNext(CHOICE,'b',l),nw=newToday(),wd=wrongDue().length;
+  const l=level(),d=due().length+mineDue().length,u=nextUnit(l),k=dayAll(today()).k;const gi=pickNext(GRAMMAR,'g',l),li=pickNext(DIALOGS,'l',l),ri=pickNext(READINGS,'r',l);const plan=dayPlan(today(),l),fi=pickNext(READINGS,'d',l),ki=pickTopic(LINKS,'j'),ui=plan.use==='grammar'?0:pickTopic(SETS[plan.use].A,SETS[plan.use].k),ci=pickNext(CHOICE,'b',l),nw=newToday(),wd=wrongDue().length;
   const rows=[
    ['review',d?`複習 ${d} 個到期單字`:'今天沒有到期的複習',d?'趁還沒忘記，再想一次最有效':'學過的單字會在 1、3、7、14 天後回來',d?'#go-review':'',!!k['review!']||!d],
    ...(wd||k['wrong!']?[['wrong',wd?`複習 ${wd} 題錯題`:'今天的錯題複習完了','文法、聽力、閱讀和多益',wd?'#go-wrong':'',!wd]]:[]),
    ['vocab',nw>=goal()?`今天學了 ${nw} 個新單字`:nw?`再學 ${goal()-nw} 個新單字`:`學 ${goal()} 個新單字`,`${LEVELS[l].n}，${UNITS[l][u].name}`,'#go-learn',nw>=goal()||(!!k['vocab!']&&learned(stageIds(l))===stageIds(l).length)],
    plan.use==='grammar'?['grammar',GRAMMAR[gi].t,'文法',`#/grammar/${gi}`,!!k['grammar!']]:[plan.use,SETS[plan.use].n+'：'+SETS[plan.use].A[ui].t,'單字加強',`#/${plan.use}/${ui}`,!!k[plan.use+'!']],
-   odd?['listen',DIALOGS[li].t,'聽力對話',`#/listen/dialog/${li}`,!!k['listen!']]:['read',READINGS[ri].t,'閱讀，'+READINGS[ri].k,`#/read/${ri}`,!!k['read!']],
+   plan.ear?['listen',...(plan.ear==='fill'?[READINGS[fi].t,'聽力，文章填空',`#/listen/fill/${fi}`]:plan.ear==='link'?['連音與弱讀：'+LINKS[ki].t,'聽力，連音弱讀',`#/listen/link/${ki}`]:[DIALOGS[li].t,'聽力對話',`#/listen/dialog/${li}`]),!!(k['listen!']||k['link!'])]:['read',READINGS[ri].t,'閱讀，'+READINGS[ri].k,`#/read/${ri}`,!!k['read!']],
    plan.out==='choose'?['speak',CHOICE[ci].t,'選擇對話',`#/speak/choose/${ci}`,!!k['speak!']]:plan.out==='speak'?['speak','跟讀 8 個句子','口說','#go-shadow',!!k['speak!']]:['write','重組 8 個句子','寫作','#go-order',!!k['write!']]];
-  const names={grammar:[GRAMMAR,'g','文法練習'],listen:[DIALOGS,'l','聽力練習'],read:[READINGS,'r','閱讀練習'],conf:[CONF,'f','易混淆字練習'],err:[ERR,'e','改錯練習'],...(plan.out==='choose'?{speak:[CHOICE,'b','口說練習']}:{})};
-  rows.forEach(r=>{const m=names[r[0]];if(!m||!r[4])return;const j=m[0].findIndex((_,i)=>S.done[m[1]+i]?.t===today());r[1]=j<0?m[2]:(SETS[r[0]]?SETS[r[0]].n+'：':'')+m[0][j].t}); // 已完成的項目顯示今天做過的內容
+  const names={grammar:[GRAMMAR,'g','文法練習'],listen:[DIALOGS,'l','聽力練習'],read:[READINGS,'r','閱讀練習'],conf:[CONF,'f','易混淆字練習'],err:[ERR,'e','改錯練習'],stress:[STRESS,'n','重音練習'],...(plan.out==='choose'?{speak:[CHOICE,'b','口說練習']}:{})};
+  const did=(arr,p)=>arr.findIndex((_,i)=>S.done[p+i]?.t===today());
+  rows.forEach(r=>{let m=names[r[0]];if(!m||!r[4])return;if(r[0]==='listen'&&did(DIALOGS,'l')<0){const a=did(READINGS,'d'),b=did(LINKS,'j');if(a>=0){r[1]='文章填空：'+READINGS[a].t;return}if(b>=0){r[1]='連音與弱讀：'+LINKS[b].t;return}}const j=did(m[0],m[1]);r[1]=j<0?m[2]:(SETS[r[0]]?SETS[r[0]].n+'：':'')+m[0][j].t}); // 已完成的項目顯示今天做過的內容
   const n=rows.filter(r=>r[4]).length;
   view(`<div class="hd"><h1>${n===rows.length?'今天的練習都完成了':'今天的練習'}</h1><a class="btn quiet" href="#/find">搜尋</a></div>${Resume.box()}<p class="lead">${n===rows.length?'明天會有新的內容。還有力氣的話，可以從選單多練一項。':`照順序做完${rows.length===6?'六':'五'}項，大約 ${rows.length===6?30:25} 分鐘。`}</p>
    <div class="goal"><span>今日新單字 <b>${nw}</b> / ${goal()}</span><progress max="${goal()}" value="${Math.min(nw,goal())}" aria-label="今日新單字進度"></progress><a href="#/me">調整目標與提醒</a></div>
@@ -284,8 +285,10 @@ cloze(a){const p=PART6[a];if(!p)return view(`${back('#/mock','多益模擬')}<h1
 const nextOf=(arr,i)=>{const o=arr.map((x,k)=>k).sort((a,b)=>arr[a].l-arr[b].l||a-b);return o[o.indexOf(+i)+1]};
 /* 沒有分程度的主題：先挑還沒做過的，都做過就挑最久沒做的 */
 const pickTopic=(arr,k)=>{const ids=arr.map((_,i)=>i);return ids.find(i=>!S.done[k+i])??ids.sort((a,b)=>S.done[k+a].t-S.done[k+b].t)[0]};
-/* 首頁每日練習六天一輪：第 2、5 天做選擇對話，第 3 天易混淆字，第 6 天改錯，其他日子是文法和跟讀或重組 */
-const dayPlan=(d,l)=>{const c=d%6;return {use:c===2&&l>1?'conf':c===5?'err':'grammar',out:c%3===1?'choose':c%2?'speak':'write'}};
+/* 首頁每日練習十八天一輪。use 每三天一次單字加強（易混淆字、改錯、重音輪流），其他日子是文法；
+   ear 是單數天的聽力，雙數天是閱讀；out 每三天一次選擇對話，其他日子是跟讀或重組。國小基礎不排易混淆字和連音 */
+const dayPlan=(d,l)=>{const c=d%18,use=c%3===2?['conf','err','stress'][(c-2)/3%3]:'grammar',ear=c%2?['dialog','fill','dialog','link'][(c-1)/2%4]:'';
+  return {use:use==='conf'&&l<2?'stress':use,ear:ear==='link'&&l<2?'dialog':ear,out:c%3===1?'choose':c%2?'speak':'write'}};
 const pickNext=(arr,k,l)=>{const ids=arr.map((x,i)=>i).filter(i=>arr[i].l===l);return ids.find(i=>!S.done[k+i])??ids.sort((a,b)=>S.done[k+a].t-S.done[k+b].t)[0]};
 function shelf(to){return `<div class="shelf">${[1,2,3,4,5].map(l=>{const ids=stageIds(l),n=learned(ids),p=100*n/ids.length;return `<a class="book ${S.set.level===l?'now':''}" style="--c:${LEVELS[l].c}" href="#/vocab/${l}" data-b="${l}"><div class="lab"><b>${LEVELS[l].n}</b><span>${LEVELS[l].d}</span><span>${LEVELS[l].cefr}</span></div><div class="pct">已學 ${n} / ${ids.length}<div class="bar"><i style="width:${p}%"></i></div></div></a>`}).join('')}</div>`}
 function bindShelf(){on('[data-b]',e=>{if(!S.set.level){S.set.level=+e.dataset.b;save()}})}

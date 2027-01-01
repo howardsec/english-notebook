@@ -112,8 +112,8 @@ function choosePage(a){const c=/^\d+$/.test(a)?CHOICE[a]:null;if(!c)return go('#
     on('[data-o]',e=>{if(!me.isConnected)return;const o=sh[e.dataset.o],best=n.o.find(x=>x[2]===2);me.remove();stopSay();path.push([n,o]);logAnswer('speak',o[2]>0);if(o[2]!==1)markQ(n.q,o[2]===2);else save();
       add(box,line(1,o[0],o[1]));add(box,`<div class="fb ${o[2]?'':'no'}" role="status"><p><b>${RATE[o[2]]}</b></p><p>${esc(o[3])}</p>${o[2]<2?`<p>更好的回答：<span class="en" lang="en">${en(best[0])}</span> ${sayBtn(best[0])}</p>`:''}</div><div class="next" id="cn"><button class="btn main">繼續</button></div>`);
       const b=$('#cn .btn');b.onclick=()=>{$('#cn').remove();step(o[4])};b.focus({preventScroll:true});$('#cn').scrollIntoView({block:'nearest'})})};
-  const finish=n=>{const good=path.filter(([,o])=>o[2]===2).length,pct=Math.round(100*path.reduce((s,[,o])=>s+o[2],0)/(2*path.length)),nx=CHOICE[+a+1];markDone('b'+a,pct,'speak');
-    add($('#ch'),`<div class="fb ${n.g?'':'no'}" id="ce" role="status"><p><b>結局：${esc(n.end[0])}</b></p><p>${esc(n.end[1])}</p><p>${path.length} 次回答，${good} 次選到最適合的說法。</p></div><div class="next" style="justify-content:flex-start"><button class="btn main" id="ca">${good===path.length?'再玩一次':'再試一次，換個回答'}</button>${nx?`<a class="btn" href="#/speak/choose/${+a+1}">下一段：${esc(nx.t)}</a>`:''}<a class="btn" href="#/speak/choose">返回</a></div>`);
+  const finish=n=>{const good=path.filter(([,o])=>o[2]===2).length,pct=Math.round(100*path.reduce((s,[,o])=>s+o[2],0)/(2*path.length)),ni=nextOf(CHOICE,a),nx=CHOICE[ni];markDone('b'+a,pct,'speak');
+    add($('#ch'),`<div class="fb ${n.g?'':'no'}" id="ce" role="status"><p><b>結局：${esc(n.end[0])}</b></p><p>${esc(n.end[1])}</p><p>${path.length} 次回答，${good} 次選到最適合的說法。</p></div><div class="next" style="justify-content:flex-start"><button class="btn main" id="ca">${good===path.length?'再玩一次':'再試一次，換個回答'}</button>${nx?`<a class="btn" href="#/speak/choose/${ni}">下一段：${esc(nx.t)}</a>`:''}<a class="btn" href="#/speak/choose">返回</a></div>`);
     $('#ca').onclick=()=>{start();window.scrollTo(0,0)};$('#ce').scrollIntoView({block:'nearest'})};
   start()}
 
