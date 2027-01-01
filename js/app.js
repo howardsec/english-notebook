@@ -12,6 +12,10 @@ const bindLv=()=>on('[data-lv]',e=>{lvSel=+e.dataset.lv;route()});
 const tabs=(base,cur,list)=>`<div class="seg" role="group" aria-label="練習類型">${list.map(([k,n])=>`<button data-tab="${base}/${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
 const bindTabs=()=>{on('[data-tab]',e=>go(e.dataset.tab))};
 const doneTag=k=>S.done[k]?`<span class="tag ok">完成，最佳 ${S.done[k].s}%</span>`:'<span class="tag">未練習</span>';
+// 清單依程度排序：自己的程度在最前面，其他由近到遠。own 為 true 時不必再標程度
+function byLevel(A,lv,item){const L=level(),all=A.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>Math.abs(lv(a)-L)-Math.abs(lv(b)-L)||i-j),
+  sec=(t,own)=>{const r=all.filter(x=>(lv(x[0])===L)===own);return r.length?`<h2>${t}</h2><ul class="list">${r.map(([x,i])=>item(x,i,own)).join('')}</ul>`:''};
+  return sec('適合你的程度：'+LEVELS[L].n,true)+sec('其他程度',false)}
 const pool=l=>POOL[l]??=DB.X.filter(x=>x[2]===l||(l===5&&x[2]===4));const POOL={};
 
 /* ============ 練習引擎 ============ */
@@ -203,10 +207,9 @@ speak(tab='shadow',a){const TB=[['shadow','跟讀'],['follow','整篇跟讀'],['
   if(tab==='shadow')view(`${head}${levelBar()}<button class="btn main" id="go">開始跟讀（8 句）</button>${priv}`,'口說');
   if(tab==='follow')view(`${head}${levelBar()}<ul class="list">${READINGS.map((r,i)=>r.l===curLv()?`<li><a class="item" href="#/speak/follow/${i}"><span><span class="en">${esc(r.t)}</span><small>${esc(r.k)}，${r.b.flatMap(sentences).length} 句</small></span>${S.done['y'+i]?'<span class="tag ok">練過</span>':'<span class="tag">未練習</span>'}</a></li>`:'').join('')}</ul>${priv}`,'口說');
   if(tab==='phrase')view(`${head}<ul class="list">${PHRASES.map(([n,l],i)=>`<li><button class="item" data-p="${i}"><span>${n}<small>${l.length} 句，例如 <span class="en">${esc(l[0][0])}</span></small></span>${doneTag('p'+i)}</button></li>`).join('')}</ul>${priv}`,'口說');
-  if(tab==='choose'){const L=level(),all=CHOICE.map((c,i)=>[c,i]).sort(([a,i],[b,j])=>Math.abs(a.l-L)-Math.abs(b.l-L)||i-j),sec=(t,A)=>A.length?`<h2>${t}</h2><ul class="list">${A.map(([c,i])=>`<li><a class="item" href="#/speak/choose/${i}"><span>${esc(c.t)}<small>${c.l===L?'':LEVELS[c.l].n+'：'}${esc(c.s)}</small></span>${doneTag('b'+i)}</a></li>`).join('')}</ul>`:'';
-    view(`${head}${sec('適合你的程度：'+LEVELS[L].n,all.filter(x=>x[0].l===L))}${sec('其他程度',all.filter(x=>x[0].l!==L))}`,'口說')}
-  if(tab==='role')view(`${head}<ul class="list">${ROLEPLAYS.map((r,i)=>`<li><button class="item" data-r="${i}"><span>${r.t}<small>${LEVELS[r.l].n}</small></span>${doneTag('o'+i)}</button></li>`).join('')}</ul>${priv}`,'口說');
-  if(tab==='talk')view(`${head}<ul class="list">${TALKS.map((t,i)=>`<li><a class="item" href="#/speak/talk/${i}"><span><span class="en">${esc(t[1])}</span><small>${esc(t[2])}　${LEVELS[t[0]].n}</small></span>${S.done['t'+i]?'<span class="tag ok">練過</span>':'<span class="tag">未練習</span>'}</a></li>`).join('')}</ul>`,'口說');
+  if(tab==='choose')view(head+byLevel(CHOICE,c=>c.l,(c,i,own)=>`<li><a class="item" href="#/speak/choose/${i}"><span>${esc(c.t)}<small>${own?'':LEVELS[c.l].n+'：'}${esc(c.s)}</small></span>${doneTag('b'+i)}</a></li>`),'口說');
+  if(tab==='role')view(head+byLevel(ROLEPLAYS,r=>r.l,(r,i,own)=>`<li><button class="item" data-r="${i}"><span>${esc(r.t)}${own?'':`<small>${LEVELS[r.l].n}</small>`}</span>${doneTag('o'+i)}</button></li>`)+priv,'口說');
+  if(tab==='talk')view(head+byLevel(TALKS,t=>t[0],(t,i,own)=>`<li><a class="item" href="#/speak/talk/${i}"><span><span class="en">${esc(t[1])}</span><small>${own?'':LEVELS[t[0]].n+'：'}${esc(t[2])}</small></span>${S.done['t'+i]?'<span class="tag ok">練過</span>':'<span class="tag">未練習</span>'}</a></li>`),'口說');
   bindTabs();bindLv();if($('#go'))$('#go').onclick=()=>startSent('speak',curLv());
   on('[data-p]',e=>{const i=+e.dataset.p,[n,l]=PHRASES[i];session({title:n+'句型',home:'#/speak/phrase',kind:'speak',key:'p'+i,items:l.map((x,j)=>phraseItem(i,j))})});
   on('[data-r]',e=>{const i=+e.dataset.r,r=ROLEPLAYS[i];session({title:r.t,home:'#/speak/role',kind:'speak',key:'o'+i,items:r.r.map((_,j)=>roleItem(i,j))});})},
