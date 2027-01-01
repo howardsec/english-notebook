@@ -210,7 +210,7 @@ textarea{min-height:110px;line-height:1.7;font-size:calc(18px*var(--z))}
   .units.named{grid-template-columns:repeat(2,1fr)}
   .letters{grid-template-columns:repeat(3,1fr)}
   .set{grid-template-columns:minmax(0,1fr);gap:5px 0}.set>*+label{margin-top:12px}
-  .item{gap:10px}.item>.tag{flex:0 1 auto;white-space:normal;text-align:right;min-width:4.5em}#cn{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .item{gap:10px}.item>.tag{flex:0 1 auto;white-space:normal;text-align:right;min-width:4.5em}#cn,#fin{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
   .words .hide{display:none}
   .words td{padding:9px 4px}.words td:first-child{width:42px!important}.words .stat{width:24px}.words .stat span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #toast{bottom:calc(88px + env(safe-area-inset-bottom));width:max-content}
@@ -272,3 +272,8 @@ h1,.back,.item>span{overflow-wrap:anywhere}.item>span{min-width:0}
 .mc{min-height:88px;border:1.5px solid var(--fill-d);border-radius:8px;background:var(--fill);color:var(--ink);padding:4px;font-size:clamp(14px,calc(17px*var(--z)),5vw);line-height:1.35;overflow-wrap:anywhere;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.mc.up{background:var(--card);border-color:var(--ink)}.mc.ok{background:var(--okbg);border-color:var(--green);cursor:default}
 .mc .en{font-size:clamp(13px,calc(17px*var(--z)),4.6vw)}
 @media(min-width:600px){.mg{grid-template-columns:repeat(4,minmax(0,1fr))}.mc{min-height:104px}}
+/* 詞性變化、句子改寫、學術講座 */
+.fam{list-style:none;margin:0 0 8px;padding:0}.fam li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.fam .icon{margin:0}.fb .fam{margin:8px 0 0}
+.co details{margin-top:4px}.co summary{cursor:pointer;padding:6px 0;color:var(--soft)}
+.st{display:block;margin-bottom:8px;font-size:calc(20px*var(--z));font-weight:600}
+.fb.mid{border-color:var(--soft);background:var(--tint)}.lt{margin-bottom:18px}.lb{margin:18px 0}.nl{display:block;margin-bottom:6px;font-weight:600}.nt li{margin:4px 0}#gr{margin-top:14px}#nt+.small{margin-top:6px}

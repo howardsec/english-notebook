@@ -78,12 +78,13 @@ function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x0
   put('單字',w.map(i=>({w:i})));
   put('我的單字本',S.mine.filter(m=>has(m[0],m[1],m[2])).map(m=>link('#/my',m[0],m[1])));
   for(const k of ['collo','phrasal','syn'])put(SETS[k].n,SETS[k].A.flatMap((g,i)=>g.c.filter(c=>k==='syn'?has(c[0],c[1],c[2]):has(c[0],c[1])).map(c=>link(`#/${k}/${i}`,k==='syn'?c[0]+' ＝ '+c[1]:c[0],k==='syn'?c[2]:c[1]))));
+  put(SETS.family.n,FAMILY.flatMap((g,i)=>g.c.flatMap((c,j)=>{const F=g.q[2*j][7];return F.some(f=>has(f[0],f[2]))?[link('#/family/'+i,F.map(f=>f[0]).join('、'),F[0][2])]:[]})));
   put(SETS.link.n,LINKS.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[4])).map(c=>link('#/listen/link/'+i,c[0],c[1]+'，聽起來像 '+c[4]))));
   put(SETS.conf.n,CONF.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[2],c[3])).map(c=>link('#/conf/'+i,c[0]+' / '+c[2],c[1]+' / '+c[3]))));
   put(SETS.err.n,ERR.flatMap((g,i)=>g.c.flatMap((c,j)=>{const full=g.q[j][0].replace('___',c[2]);return has(c[0],full,c[1].replace(/[{}]/g,''))?[link('#/err/'+i,full,c[0])]:[]})));
   put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
   put('文法',GRAMMAR.flatMap((g,i)=>{const hit=has(g.t)?'':[...g.p,...g.x.flat()].find(x=>has(x));return hit===undefined?[]:[{h:'#/grammar/'+i,z:g.t,b:hit||LEVELS[g.l].n}]}));
-  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[])]);
+  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...LECTURES.flatMap((d,i)=>has(d.t,d.z,...d.p.flat())?[{h:'#/listen/lecture/'+i,z:d.z,b:'學術講座'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[])]);
   put('例句',DB.X.filter(x=>zh?x[1].includes(q):re.test(x[0].toLowerCase())).sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length).slice(0,60).map(x=>({s:x})));
   return G}
 function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catch(e){}
