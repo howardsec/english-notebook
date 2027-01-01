@@ -57,7 +57,7 @@ function cleanProgress(o){
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbef]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjn]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-z])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
   if(int(s.ask,0,D))r.set.ask=s.ask;
@@ -114,6 +114,10 @@ CONF.forEach((g,i)=>{g.q=g.c.flatMap(([a,az,b,bz,tip,x,y],j)=>[x,y].map(([s,sz],
 ERR.forEach((g,i)=>{g.q=g.c.map(([z,s,ok,d,w],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[ok,...d],w,z,ok,z,s.match(/\{(.+?)\}/)[1]];regQ(`e${i}.${j}`,q,{t:'e',i,n:g.t,h:'#/err/'+i});return q})});
 /* 選擇式對話：每一步是一題，最適合的回答是正解 */
 CHOICE.forEach((g,i)=>Object.keys(g.n).forEach((k,j)=>{const n=g.n[k];if(n.end)return;const best=n.o.find(o=>o[2]===2);n.q=[n.p[0],[best[0],...n.o.filter(o=>o!==best).map(o=>o[0])],best[3],n.p[1]];regQ(`b${i}.${j}`,n.q,{t:'b',i,n:g.t,h:'#/speak/choose/'+i})}));
+/* 連音與弱讀：[挖空的例句, 選項, 解說, 例句中文, 詞組, 中文, 朗讀文字, 其他也算對的答案] */
+LINKS.forEach((g,i)=>{g.q=g.c.map(([p,z,s,sz,like,d,n,tts],j)=>{const up=tts&&/\{[A-Z]/.test(s)?tts[0].toUpperCase()+tts.slice(1):tts,q=[s.replace(/\{.+?\}/,'___'),[s.match(/\{(.+?)\}/)[1],...d],`${p} 聽起來像 ${like}。${n}`,sz,p,z,s.replace(/\{(.+?)\}/,(m,a)=>up||a),tts?[tts]:[]];regQ(`j${i}.${j}`,q,{t:'j',i,n:g.t,h:'#/listen/link/'+i});return q})});
+/* 單字重音：[單字, 各種重音的寫法, 解說, 中文, 音節, 重音位置, 朗讀文字, 例句] */
+STRESS.forEach((g,i)=>{g.q=g.c.map(([w,k,z,n,ex],j)=>{const s=w.split('-'),f=m=>s.map((x,y)=>y===m?x.toUpperCase():x).join('·'),q=[s.join('')+(ex?`（${z}）`:''),[f(k),...s.map((_,m)=>m).filter(m=>m!==k).map(f)],`重音在第 ${k+1} 音節。${n||g.r}`,z,s,k,ex||s.join(''),ex||''];regQ(`n${i}.${j}`,q,{t:'n',i,n:g.t,h:'#/stress/'+i});return q})});
 /* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */
 const rec=(k,ok)=>{S.stat[k]=((S.stat[k]||'')+(ok?1:0)).slice(-20)};
 const statOf=k=>{const s=S.stat[k]||'',n=s.length,r=s.split('1').length-1;return {n,r,p:n?Math.round(100*r/n):0}};

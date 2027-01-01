@@ -78,6 +78,7 @@ function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x0
   put('單字',w.map(i=>({w:i})));
   put('我的單字本',S.mine.filter(m=>has(m[0],m[1],m[2])).map(m=>link('#/my',m[0],m[1])));
   for(const k of ['collo','phrasal','syn'])put(SETS[k].n,SETS[k].A.flatMap((g,i)=>g.c.filter(c=>k==='syn'?has(c[0],c[1],c[2]):has(c[0],c[1])).map(c=>link(`#/${k}/${i}`,k==='syn'?c[0]+' ＝ '+c[1]:c[0],k==='syn'?c[2]:c[1]))));
+  put(SETS.link.n,LINKS.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[4])).map(c=>link('#/listen/link/'+i,c[0],c[1]+'，聽起來像 '+c[4]))));
   put(SETS.conf.n,CONF.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[2],c[3])).map(c=>link('#/conf/'+i,c[0]+' / '+c[2],c[1]+' / '+c[3]))));
   put(SETS.err.n,ERR.flatMap((g,i)=>g.c.flatMap((c,j)=>{const full=g.q[j][0].replace('___',c[2]);return has(c[0],full,c[1].replace(/[{}]/g,''))?[link('#/err/'+i,full,c[0])]:[]})));
   put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
