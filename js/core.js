@@ -57,7 +57,7 @@ function cleanProgress(o){
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrck]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsix]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-z])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
@@ -92,8 +92,20 @@ const sentences=t=>t.replace(/\b((?:Mr|Ms|Mrs|Dr)\.)\s+|([.!?]["”]?)\s+(?=[A-Z
 function clozeLine(p,j){let t=p.b.find(x=>x.includes(`[${j+1}]`));p.q.forEach((q,k)=>{if(q[2]==='S')t=t.replace(`[${k+1}]`,'\n')});
   return sentences(t).find(s=>s.includes(`[${j+1}]`)).replace(`[${j+1}]`,'___').trim()}
 PART6.forEach((p,i)=>{p.q=p.q.map(([o,w,g],j)=>g==='S'?[`哪一句最適合放在第 ${j+1} 格？`,o,w,null]:[clozeLine(p,j),o,w,g]);p.q.forEach((q,j)=>regQ(`c${i}.${j}`,q,{t:'c',i,j,n:p.t,h:'#/cloze/'+i}))});
-/* 商務搭配詞：整理成 [挖空的例句, 選項, 解說, 例句中文, 搭配詞, 中文] */
-COLLO.forEach((g,i)=>{g.q=g.c.map(([p,z,s,sz,d,n],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[s.match(/\{(.+?)\}/)[1],...d],`${p}：${z}。${n||''}`,sz,p,z];regQ(`k${i}.${j}`,q,{t:'k',i,j,n:g.t,h:'#/collo/'+i});return q})});
+/* 搭配詞與片語動詞：整理成 [挖空的例句, 選項, 解說, 例句中文, 詞組, 中文, 其他也算對的答案] */
+const gapSet=(A,k,h)=>A.forEach((g,i)=>{g.q=g.c.map(([p,z,s,sz,d,n,alt],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[s.match(/\{(.+?)\}/)[1],...d],`${p}：${z}。${n||''}`,sz,p,z,alt||[]];regQ(`${k}${i}.${j}`,q,{t:k,i,j,n:g.t,h:h+i});return q})});
+gapSet(COLLO,'k','#/collo/');gapSet(PHRV,'h','#/phrasal/');
+/* 同義字：[例句, 選項, 解說, 例句中文, 原字, 中文, [原字前, 原字, 原字後]] */
+SYN.forEach((g,i)=>{g.q=g.c.map(([w,y,z,s,sz,d],j)=>{const m=s.match(/^(.*)\{(.+?)\}(.*)$/).slice(1),q=[m.join(''),[y,...d],`${w} ＝ ${y}：${z}。`,sz,w,z,m];regQ(`s${i}.${j}`,q,{t:'s',i,j,n:g.t,h:'#/syn/'+i});return q})});
+/* 不規則動詞：每個字考過去式（偶數）和過去分詞（奇數），錯誤選項用常見的錯誤變化 */
+const CVC=/^([^aeiou]*[aeiou][^aeiouwxy]|upset|begin|forget)$/;
+const edForm=b=>/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':CVC.test(b)?b+b.slice(-1)+'ed':b+'ed';
+const ingForm=b=>/ie$/.test(b)?b.slice(0,-2)+'ying':/[^e]e$/.test(b)&&b!=='be'?b.slice(0,-1)+'ing':CVC.test(b)?b+b.slice(-1)+'ing':b+'ing';
+const sForm=b=>({be:'is',have:'has'})[b]||(/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':/(s|x|z|ch|sh|o)$/.test(b)?b+'es':b+'s');
+IRREG.forEach((g,i)=>{g.q=g.v.flatMap(([b,p,pp,z,n],j)=>[p,pp].map((f,k)=>{const ok=f.split('/'),other=(k?p:pp).split('/');
+  const wrong=[...new Set([...(/^(be|wake)$/.test(b)?[]:[edForm(b)]),...other,b,ingForm(b),sForm(b)])].filter(x=>!ok.includes(x)).slice(0,3);
+  const q=[`${b} → ___（${k?'過去分詞':'過去式'}）`,[ok[0],...wrong],`${[b,p,pp].join('、')}：${z}。${n||''}`,z,b,k,ok];regQ(`i${i}.${2*j+k}`,q,{t:'i',i,n:g.t,h:'#/irreg/'+i});return q}))});
+CHARTS.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`x${i}.${j}`,q,{t:'x',i,n:g.t,h:'#/listen/graph/'+i})));
 /* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */
 const rec=(k,ok)=>{S.stat[k]=((S.stat[k]||'')+(ok?1:0)).slice(-20)};
 const statOf=k=>{const s=S.stat[k]||'',n=s.length,r=s.split('1').length-1;return {n,r,p:n?Math.round(100*r/n):0}};
@@ -129,6 +141,7 @@ const nextUnit=l=>{const k=UNITS[l].findIndex(u=>u.ids.some(i=>!boxOf(i)));retur
 
 /* ---------- 查字 ---------- */
 const FORMS=new Map();DB.W.forEach((w,i)=>FORMS.set(w[0].toLowerCase(),i));DB.W.forEach((w,i)=>w[4]&&w[4].split(' ').forEach(f=>FORMS.has(f)||FORMS.set(f,i)));
+IRREG.forEach(g=>g.v.forEach(([b,p,pp])=>(p+'/'+pp).split('/').forEach(f=>FORMS.has(b)&&!FORMS.has(f)&&FORMS.set(f,FORMS.get(b)))));
 const IRR={cannot:'can',dozens:'dozen',am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',me:'i',him:'he',them:'they',us:'we',an:'a',has:'have',had:'have',did:'do',does:'do',done:'do',mine:'my',yours:'your',hers:'her',ours:'our',theirs:'their',"don't":'do',"doesn't":'do',"didn't":'do',"can't":'can',"won't":'will',"isn't":'be',"aren't":'be',"i'm":'i',"i'd":'i',"i'll":'i',"i've":'i',"it's":'it',"let's":'let'};
 function find(t){t=t.toLowerCase().replace(/’/g,"'");if(IRR[t])return FORMS.get(IRR[t]);if(FORMS.has(t))return FORMS.get(t);
   const b=t.replace(/'s$|s'$/,'');const c=[b,b.replace(/s$/,''),b.replace(/es$/,''),b.replace(/ies$/,'y'),b.replace(/ed$/,''),b.replace(/d$/,''),b.replace(/ied$/,'y'),b.replace(/ing$/,''),b.replace(/ing$/,'e'),b.replace(/er$/,''),b.replace(/r$/,''),b.replace(/est$/,''),b.replace(/ly$/,''),b.replace(/^(re|un)/,'')];

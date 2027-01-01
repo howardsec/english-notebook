@@ -246,3 +246,8 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var
 .mform input{width:100%}.bulk{margin:10px 0}.bulk summary{cursor:pointer;padding:8px 0}.co .row .btn{padding:5px 14px}#mq{margin-bottom:12px}
 .item:disabled{cursor:default;color:var(--soft)}.item:disabled:hover{background:none}
 .sn{border-radius:4px;padding:2px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sn.cur{background:var(--mark)}.sn.cur .w:hover{background:var(--card)}
+/* 圖表聽力與不規則動詞表 */
+.tw{overflow-x:auto}.gph{margin:0 0 18px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--card)}.gph figcaption{padding:10px 14px;font-weight:700;background:var(--tint)}.gph table{width:100%;border-collapse:collapse}.gph th,.gph td{text-align:left;padding:9px 14px;border-top:1px solid var(--rule)}.gph th{font-size:calc(14px*var(--z));color:var(--soft)}
+.irr th{text-align:left;font-size:calc(14px*var(--z));color:var(--soft)}.irr td:first-child{width:auto!important}.irr td small{display:block;color:var(--soft)}.irr td.en,.irr td b{font-size:calc(18px*var(--z));overflow-wrap:normal}.irr .nt td{border-top:0;padding-top:0}
+@media(max-width:480px){.irr td,.irr th{padding-left:3px!important;padding-right:3px!important}.irr td.en,.irr td b{font-size:calc(17px*var(--z))}}
+@media(max-width:350px){.irr td.en,.irr td b{font-size:calc(15.5px*var(--z))}}
