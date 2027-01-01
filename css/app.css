@@ -236,3 +236,5 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;accent-color:var
 .mt{list-style:none;margin:0;padding:0;border-top:1px solid var(--blue)}.mt li{display:grid;grid-template-columns:minmax(0,1fr) 3.4em auto;gap:4px 14px;align-items:center;border-bottom:1px solid var(--blue);padding:12px 6px}
 .mt .nm{line-height:1.45}.mt .nm a{color:inherit;text-decoration-color:var(--blue);text-underline-offset:3px}.mt small{display:block;color:var(--soft);font-size:calc(15px*var(--z))}.mt small b{color:var(--redt);font-weight:600}
 .mt .bar{margin-top:6px}.mt .pc{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.mt .btn{padding:7px 14px}
+/* 段落填空：未作答是紅底線的編號，作答後填入正解 */
+.gap{border-bottom:2px solid var(--red);padding:0 .7em;white-space:nowrap}.gap.in{border:0;border-radius:4px;background:var(--okbg);padding:1px 4px;white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}

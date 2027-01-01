@@ -90,3 +90,67 @@ window.WRITINGS.push(
 );
 /* 每一題句子填空考的是哪一課文法（GRAMMAR 的位置），順序和 PART5 相同。新增題目時要一起加 */
 const P5TOPIC=[9,26,24,28,11,17,24,26,11,28,24,25,10,24,18,14,24,17,14,24,26,27,24,26,17,11,28,25,1,10,11,17,15,24,14,22,15,26,30,28,10,9,7,26,15,24,28,24,18,28,24,12,24,7,24,30,28,28,17,22,25,16,17,24,24,27,28,22,28,19,18,24,15,28,14,12];
+/* 多益段落填空（Part 6）。b 裡的 [1] 到 [4] 是空格；q 每題是 [選項（正解放第一個）, 解說, 對應的文法課位置]，
+   沒有對應文法課就寫 null，整句插入題寫 'S'。新增時加在最後面，一個句子裡只放一個空格 */
+const PART6=[
+{t:'We Are Moving',z:'辦公室搬遷通知',k:'Email',l:4,b:["Dear Clients,","We are pleased to announce that our office will be moving to a new location. [1] June 3, you can find us at 48 Harbor Street. [2] It is also close to Central Station and has a parking area for visitors.","Our phone numbers and email addresses will [3] the same. Please note that we will be closed on May 31 and June 1 [4] we move our equipment.","Sincerely,\nDana Reyes\nBright Path Consulting"],q:[
+[['As of','Because of','Instead of','In spite of'],'as of + 日期：從……起。',28],
+[['The new space is larger and will allow us to serve you better.','We are sorry that you could not attend the event.','The old building was sold many years ago.','Your order has already been shipped.'],'前一句說新地址，後一句用 It is also 繼續介紹優點，所以這裡要先說新辦公室的一個優點。','S'],
+[['remain','remaining','remained','remains'],'will 後接原形動詞。remain the same：維持不變。',9],
+[['while','during','despite','due to'],'後面 we move 是句子，要用連接詞。during、despite、due to 後面接名詞。',26]]},
+{t:'Parking Garage Cleaning',z:'停車場清潔公告',k:'公告',l:4,b:["The parking garage at Weston Tower will be cleaned this weekend, April 12 and 13. All vehicles must be [1] by 8:00 P.M. on Friday. [2]","Employees who need to work over the weekend may use the public parking lot on Pine Street. To receive a free parking pass, please [3] the front desk before Friday afternoon.","The garage will reopen at 6:00 A.M. on Monday. We apologize [4] any inconvenience."],q:[
+[['removed','removing','remove','removal'],'車輛是「被移走」，must be + 過去分詞。',17],
+[['Any car left in the garage after that time will be towed.','The new garage will open for the first time next spring.','Employees are asked to clean their own desks.','Thank you for parking in the garage this weekend.'],'after that time 指前一句的星期五晚上八點，說明沒移車的後果。','S'],
+[['contact','contacting','contacts','to contact'],'please 後面用原形動詞，是祈使句。',7],
+[['for','to','with','at'],'apologize for + 事情：為……道歉。',28]]},
+{t:'Your Recent Order',z:'訂單延遲說明',k:'信件',l:4,b:["Dear Mr. Hopkins,","Thank you for your order of six office chairs (Order No. 5821). Unfortunately, the model you selected is [1] out of stock. We expect to receive more chairs from the manufacturer [2] two weeks. [3]","If you would rather not wait, we can send you a similar model at the same price. Please let us know [4] option you prefer.","Sincerely,\nCarla Mendez\nNorthside Office Supply"],q:[
+[['temporarily','temporary','temporariness','more temporary'],'修飾後面的形容詞片語 out of stock，用副詞。',24],
+[['within','until','since','by'],'within + 一段期間：在……之內。until、since、by 後面接時間點。',11],
+[['Your order will be shipped as soon as they arrive.','We hope you enjoyed your stay with us.','The chairs were delivered to your office yesterday.','Please return the damaged chairs to our store.'],'they 指前一句的 more chairs，到貨後就出貨。其他選項和「缺貨」矛盾或無關。','S'],
+[['which','when','who','where'],'修飾後面的名詞 option，問「哪一個選項」用 which。',23]]},
+{t:'Online Security Training',z:'資安線上課程',k:'內部通知',l:4,b:["To: All Staff\nFrom: IT Department","All employees are required [1] an online security course by September 30. The course takes about forty minutes and covers topics such as strong passwords and suspicious emails. [2]","You do not have to finish the course in one sitting [3] your progress will be saved automatically. If you have trouble [4] the course, please call the help desk at extension 310."],q:[
+[['to complete','completing','complete','completed'],'be required to + 原形動詞：必須做……。',14],
+[['It ends with a short quiz, and you need a score of 80 percent to pass.','The course was canceled because few people were interested.','Your password will be sent to all of your coworkers.','We are looking for a new teacher for the cooking class.'],'It 指前面介紹的課程，接著說明課程最後的測驗。','S'],
+[['because','unless','although','whether'],'後面說明「不必一次上完」的原因，用 because。',16],
+[['accessing','to access','accessed','accesses'],'have trouble + V-ing：做……有困難。',14]]},
+{t:'Get Fit This October',z:'健身中心廣告',k:'廣告',l:4,b:["Oakwood Fitness Center is celebrating its tenth anniversary! [1] the month of October, new members will pay only half of the regular sign-up fee.","Members enjoy full use of our modern gym, our heated pool, and more than thirty classes a week. [2] Our [3] trainers can also help you create a plan that fits your goals.","To sign up, visit our front desk or go to our website. Hurry! This special offer [4] on October 31."],q:[
+[['During','While','When','Among'],'後面是名詞片語 the month of October，用介系詞 during。',26],
+[['There is something for every age and fitness level.','The pool will be closed for the entire month.','Our center opened for the first time last week.','Unfortunately, all of our classes have been canceled.'],'接續前一句的設施和課程，說明每個人都能找到適合的。其他選項和前文矛盾。','S'],
+[['experienced','experiencing','experience','experiences'],'名詞 trainers 前面用形容詞，experienced：有經驗的。',24],
+[['ends','ending','end','to end'],'主詞 This special offer 是單數，缺少主要動詞，用 ends。',25]]},
+{t:'Invitation to an Interview',z:'面試邀請',k:'Email',l:4,b:["Dear Ms. Novak,","Thank you for applying for the position of marketing assistant at Fairview Foods. We were [1] with your experience and would like to invite you to an interview. [2] If this time is not convenient, please let me know, and I will be happy to [3] another one.","Please bring a copy of your résumé and two samples of your work. The interview will [4] about forty-five minutes.","Best regards,\nPaul Grant"],q:[
+[['impressed','impressing','impressive','impress'],'人「感到印象深刻」用 impressed，be impressed with。',22],
+[['Would you be available on Tuesday, March 9, at 10:00 A.M.?','We are sorry to hear that you are leaving the company.','The position was filled by another person last month.','Your first day of work was very successful.'],'下一句的 this time 指這裡提出的面試時間。','S'],
+[['suggest','suggesting','suggestion','suggested'],'be happy to + 原形動詞：樂意做……。',14],
+[['last','spend','cost','pay'],'last + 一段時間：持續多久。spend 的主詞通常是人。',28]]},
+{t:'Greenleaf Tea to Open Three New Stores',z:'茶飲公司展店',k:'新聞',l:4,b:["(May 5) Greenleaf Tea announced yesterday that it will open three new stores this year. The company, [1] began as a small family shop, now has twenty-two stores across the country.","Sales have grown [2] since it introduced a line of cold drinks two years ago. [3]","\"Our customers asked for more locations, and we listened,\" said company president Laura Finch. The first of the new stores is [4] to open in July."],q:[
+[['which','who','that','what'],'先行詞 The company 是事物，前面有逗號，只能用 which，不能用 that。',18],
+[['steadily','steady','steadiness','steadier'],'修飾動詞 have grown，用副詞。',24],
+[['These products now make up nearly half of its income.','The company has never sold cold drinks.','Ms. Finch will leave the hospital next week.','Tea should be kept in a cool, dry place.'],'These products 指前一句的冷飲系列，補充說明銷售成長。','S'],
+[['expected','expecting','expectation','expects'],'be expected to：預計會……，用過去分詞表示被動。',17]]},
+{t:'Using Your New Coffee Maker',z:'咖啡機使用說明',k:'產品說明',l:4,b:["Thank you for purchasing the QuickBrew coffee maker. Before you use it for the first time, wash the glass pot and the filter in warm water. [1], fill the tank with clean water and run the machine once without coffee. [2]","To keep your machine in good condition, clean it [3] a week. Never put the machine in water, as this may cause [4] damage."],q:[
+[['Then','However','Otherwise','For example'],'說明步驟的先後順序，then：接著。',26],
+[['This will remove any dust left inside.','Your coffee will then be ready to drink.','The machine is sold in three different colors.','You may now return the machine to the store.'],'This 指前一句「不放咖啡先運轉一次」，說明這樣做的目的。機器裡沒有放咖啡，所以還不能喝。','S'],
+[['once','one','first','single'],'once a week：一週一次。',11],
+[['serious','seriously','seriousness','more seriously'],'名詞 damage 前面用形容詞。',24]]},
+{t:'Your Hotel Reservation',z:'飯店訂房確認',k:'Email',l:4,b:["Dear Mr. Okada,","This email is to confirm your stay at the Seaview Hotel. You have [1] a double room for three nights, from August 14 to August 17. Check-in begins at 3:00 P.M. [2]","Breakfast is [3] in the price and is served from 6:30 to 10:00 A.M. If you need to cancel, please do so [4] 24 hours before your arrival to avoid a fee.","We look forward to seeing you.\nSeaview Hotel"],q:[
+[['reserved','reserving','reserve','reservation'],'have + 過去分詞，現在完成式。',12],
+[['If you arrive earlier, you may leave your bags at the front desk.','We hope you enjoyed your stay last August.','We are sorry that no rooms are available.','The restaurant is looking for a new chef.'],'接續前一句的入住時間，說明提早到的處理方式。','S'],
+[['included','including','include','inclusion'],'be included in the price：包含在價格內，用被動。',17],
+[['at least','at last','at first','at once'],'at least 24 hours before：至少二十四小時前。at last 是終於，at once 是立刻。',28]]},
+{t:'Company Picnic',z:'公司野餐活動',k:'內部通知',l:4,b:["Our annual company picnic will be [1] on Saturday, July 18, at Riverside Park. Employees and their families are welcome.","Lunch will be provided, but please bring [2] own drinks. [3] If it rains, the picnic will be moved to the company cafeteria.","Please tell Amy in Human Resources how [4] people will be coming with you. She needs to know by July 10."],q:[
+[['held','hold','holding','holds'],'活動「被舉辦」，will be + 過去分詞。',17],
+[['your','you','yours','yourself'],'own 前面用所有格：your own drinks。',1],
+[['There will also be games and prizes for children.','The picnic was a great success.','Everyone must be at work on that day.','The park closed permanently last year.'],'also 接續前一句的午餐，補充活動內容。活動還沒舉行，所以不能說已經很成功。','S'],
+[['many','much','long','often'],'people 是可數複數，問人數用 how many。',15]]},
+{t:'Your Damaged Lamp',z:'商品損壞回覆',k:'信件',l:4,b:["Dear Ms. Bauer,","Thank you for your letter of February 2. We are sorry to hear that the lamp you ordered was [1] when it arrived. [2] It should reach you within five business days, and there is no need to return the damaged one.","We take the [3] of our products very seriously. To thank you for your patience, we have [4] enclosed a coupon for 15 percent off your next purchase.","Sincerely,\nTom Ellery\nCustomer Service"],q:[
+[['broken','breaking','broke','break'],'描述檯燈的狀態「破損的」，be 動詞後用 broken。',22],
+[['We have already sent you a new one at no cost.','Please pay for the lamp by the end of the month.','The lamp is one of our most popular items.','We are glad that you like the lamp.'],'下一句的 It should reach you 指寄出的新檯燈。','S'],
+[['quality','qualify','qualified','qualifying'],'the 和 of 之間放名詞，quality：品質。',24],
+[['also','yet','too','either'],'also 放在 have 和過去分詞中間，表示「另外也」。too 和 either 放句尾。',null]]},
+{t:'Employee of the Year',z:'年度員工表揚',k:'內部通知',l:4,b:["Congratulations to Marcus Webb, our Employee of the Year! Mr. Webb joined the company eight years ago and [1] as a team leader since 2022.","Last year, his team finished every project on time [2] a shortage of staff. [3]","Mr. Webb will receive his award at the year-end dinner on December 12. All employees are [4] to attend."],q:[
+[['has worked','works','will work','is working'],'since 2022 表示從過去持續到現在，用現在完成式。',12],
+[['despite','although','because','even though'],'後面 a shortage of staff 是名詞，用介系詞 despite。另外三個要接句子。',26],
+[['His coworkers also describe him as kind and always ready to help.','He will begin his first day with us next Monday.','The dinner was held in the main hall last night.','Unfortunately, none of the projects were completed.'],'also 接續前一句的工作表現，再補充一個優點。其他選項和前後文的時間或事實矛盾。','S'],
+[['invited','inviting','invitation','invite'],'be invited to：受邀參加，用被動。',17]]}
+];
