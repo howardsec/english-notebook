@@ -278,7 +278,7 @@ h1,.back,.item>span{overflow-wrap:anywhere}.item>span{min-width:0}
 .st{display:block;margin-bottom:8px;font-size:calc(20px*var(--z));font-weight:600}
 .fb.mid{border-color:var(--soft);background:var(--tint)}.lt{margin-bottom:18px}.lb{margin:18px 0}.nl{display:block;margin-bottom:6px;font-weight:600}.nt li{margin:4px 0}#gr{margin-top:14px}#nt+.small{margin-top:6px}
 /* 問答批改、限時開口、整句複習、AI 對話 */
-.edits{list-style:none;margin:10px 0 0;padding:0}.edits li{padding:10px 0;border-top:1px solid var(--rule)}.edits p{margin:0 0 4px}.edits s{color:var(--redt);text-decoration-thickness:2px}.edits b{color:var(--ok)}.edits .en{overflow-wrap:anywhere}
+.edits{list-style:none;margin:10px 0 0;padding:0}.edits li{padding:10px 0;border-top:1px solid var(--rule)}.edits p{margin:0 0 4px}.edits s{color:var(--redt);text-decoration-thickness:2px}.edits b,.edits .diff .m{color:var(--ok)}.edits .en{overflow-wrap:anywhere}
 .zhd summary{cursor:pointer;padding:8px 0;color:var(--soft)}.clock{margin:18px 0;font-size:calc(28px*var(--z));font-weight:600;font-variant-numeric:tabular-nums}.clock.red{color:var(--redt)}
 .fast th{text-align:left;font-weight:600}#lt{margin-top:14px}#lt .small{margin:8px 0 0}#sp{font-size:calc(16px*var(--z))}#sb{overflow-wrap:anywhere}#af .row{margin-top:12px}#dm .row{margin:0}#dm{margin-bottom:12px}#ds,#qm{margin-top:10px}#mo1{margin-top:18px}
 /* 成長紀錄、能力清單、連載故事 */

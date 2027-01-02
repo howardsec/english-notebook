@@ -71,7 +71,7 @@ const T={
     say(a);$('#p1').onclick=()=>say(a);$('#p2').onclick=()=>say(a,.65);$('#hint').onclick=()=>$('#zh').hidden=false;const ta=$('textarea',box);ta.focus({preventScroll:true});
     ta.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('form',box).requestSubmit()}};
     $('form',box).onsubmit=e=>{e.preventDefault();if(!ta.value.trim()){toast('先寫下你聽到的字，不確定也沒關係');return}const c=compare(a,ta.value),ok=c.pct>=90;ta.disabled=true;$('.next',box).remove();add(box,fb(ok,`<p class="diff">${c.html}</p><p>${esc(z)}</p><p class="small">相符 ${c.pct}%${c.exact?'':'，畫線的是漏掉或寫錯的字。'}</p>`));done(ok)}},
-  rewrite(box,it,done){rewriteBox(box,it,done)},sent(box,it,done){sentBox(box,it,done)},quick(box,it,done){quickBox(box,it,done)},
+  rewrite(box,it,done){rewriteBox(box,it,done)},clear(box,it,done){clearBox(box,it,done)},sent(box,it,done){sentBox(box,it,done)},quick(box,it,done){quickBox(box,it,done)},
   /* 找出錯誤：點一下句子裡有問題的字 */
   spot(box,it,done){const [q,,,z,,,bad]=it.q,[x,y]=q.split('___'),sp=s=>s.split(' ').filter(Boolean),glue=/^[.,?!]/.test(y)?y.match(/^[.,?!]+/)[0]:'',W=[...sp(x).map(w=>[w,0]),...sp(bad+glue).map(w=>[w,1]),...sp(y.slice(glue.length)).map(w=>[w,0])];
     if(/^(but|so) /.test(bad))W[0][1]=1; // although…but、because…so 拿掉哪一個都對
@@ -94,7 +94,7 @@ const T={
   speak(box,it,done){const [a,z]=it.x;box.innerHTML=`${it.ctx||''}<p class="ask">${it.hide?esc(z):'先聽一次，再跟著唸。'}</p><div class="ex" id="mod" ${it.hide?'hidden':''}><p class="en" id="tx" lang="en">${en(a)}</p>${it.hide?'':`<p class="muted">${esc(z)}</p>`}</div><div class="row"><button class="btn" id="p1">${I.play}${it.hide?'聽參考說法':'播放'}</button>${it.hide?'<button class="btn quiet" id="sh">看參考說法</button>':'<button class="btn" id="p2">慢速播放</button>'}</div><div id="mic" style="margin-top:16px"></div><div id="res"></div><div class="next" id="sk"><button class="btn quiet" id="skip">跳過</button></div>`;
     if(!it.hide)say(a);else if(it.pre)say(it.pre);$("#p1").onclick=()=>say(a);if($('#p2'))$('#p2').onclick=()=>say(a,.65);if($('#sh'))$('#sh').onclick=()=>$('#mod').hidden=false;
     const fin=(ok)=>{$('#sk')?.remove();done(ok)};$('#skip').onclick=()=>done(false,{auto:true});it.redo=false;
-    micBox($('#mic'),alts=>{const best=alts.map(t=>[compare(a,t),t]).sort((x,y)=>y[0].pct-x[0].pct)[0],c=best[0],ok=c.pct>=(it.hide?55:75);$('#mod').hidden=false;
+    micBox($('#mic'),alts=>{const best=alts.map(t=>[compare(a,t),t]).sort((x,y)=>y[0].pct-x[0].pct)[0],c=best[0],ok=c.pct>=(it.hide?55:75);$('#mod').hidden=false;if(!it.hide&&!it.retry&&!it.hd&&addHard(a,alts))it.hd=1;
       $('#res').innerHTML=`<div class="fb ${ok?'':'no'}" role="status"><p><b>${ok?'說得很清楚':'再試一次，或繼續下一題'}</b>，辨識相符 ${c.pct}%</p><p class="diff">${c.html}</p><p class="small">系統聽到：<span class="en">${esc(best[1])}</span></p>${it.hide?'<p class="small">說法不必和參考一字不差，意思到了就可以。</p>':''}</div>`;
       if(ok)fin(true);else if(!$('#keep')){$('#skip').textContent='繼續下一題'}},()=>fin(true))}
 };
@@ -145,7 +145,7 @@ const TAB=[['home','今天','M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],['vocab','單字'
 const HUB=[['聽說讀寫',[['ask','問答批改','回答英文問題，指出哪裡要改、為什麼'],['listen','聽力','情境對話、學術講座、文章填空、連音弱讀'],['speak','口說','限時開口、救場句、AI 對話、選擇對話、跟讀'],['read','閱讀','短文、商務信件、貼上自己的文章'],['write','寫作','句子重組、句子改寫、中翻英、寫作任務'],['sounds','字母與發音','26 個字母、自然發音、KK 音標']]],
   ['故事與主題',[['story','連載故事','一天一集，看完才知道接下來發生什麼事'],['week','主題週','單字、聽力、閱讀、口說圍繞同一個主題']]],
   ['單字與考試',[['extra','單字加強','搭配詞、易混淆字、單字重音、配對遊戲'],['my','我的單字本','加入自己遇到的字，一起排進複習'],['mock','多益模擬','限時模擬、句子與段落填空、商務對話']]],
-  ['複習與進步',[['sent','整句複習','看中文說出整句英文，練到能直接開口'],['wrong','錯題本','文法、聽力、閱讀和多益答錯的題目'],['weak','弱點分析','看哪個文法重點和題型最需要加強'],['can','能力清單','完成小任務，看看自己能做到哪些事'],['grow','口說成長紀錄','每 30 天錄同一題，和以前的自己比較']]]];
+  ['複習與進步',[['sent','整句複習','看中文說出整句英文，練到能直接開口'],['wrong','錯題本','文法、聽力、閱讀和多益答錯的題目'],['slip','個人弱點課','把你自己常犯的錯誤變成練習'],['clear','唸不清楚的字','跟讀時沒被聽清楚的字，集中再練'],['weak','弱點分析','看哪個文法重點和題型最需要加強'],['can','能力清單','完成小任務，看看自己能做到哪些事'],['grow','口說成長紀錄','每 30 天錄同一題，和以前的自己比較']]]];
 function drawTabs(cur){const c=cur==='find'||HUB.some(g=>g[1].some(h=>h[0]===cur))?'more':cur==='place'?'home':cur==='set'?'me':cur;$('#tabs').innerHTML=TAB.map(([k,n,d])=>`<a href="#/${k}" ${k===c?'aria-current="page"':''}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}
 const TOPNAV=[['home','今天的練習'],['vocab','單字'],['grammar','文法'],['me','我的紀錄'],['set','設定與備份'],['find','搜尋']];
 function drawNav(cur){drawTabs(cur);const li=([k,n])=>`<li><a href="#/${k}" ${k===cur?'aria-current="page"':''}>${n}</a></li>`;$('#nav').innerHTML=`<div class="plate"><b>英文自學簿</b><span>程度：${LEVELS[level()].n}<br>連續練習 ${streak()} 天</span></div><ul>${TOPNAV.map(li).join('')}</ul>${HUB.map(([t,L],i)=>`<p class="gh" id="gh${i}">${t}</p><ul aria-labelledby="gh${i}">${L.map(li).join('')}</ul>`).join('')}`;$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
@@ -288,7 +288,7 @@ wrong(f){const open=wrongOpen(),due=wrongDue(),won=wrongs(r=>r[0]>=3),t=today(),
   on('[data-rm]',e=>{delete S.wrong[e.dataset.rm];save();toast('已從錯題本移除');route()})},
 more(){view(`<h1>練習</h1><p class="lead">程度：${LEVELS[level()].n}。每一項都可以在裡面更換程度。</p><form id="hf" class="hf" role="search"><input type="search" aria-label="搜尋英文或中文" placeholder="輸入英文或中文" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">搜尋</button></form>${HUB.map(([t,l])=>`<h2>${t}</h2><ul class="list">${l.map(([k,n,d])=>`<li><a class="item" href="#/${k}"><span>${n}<small>${d}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join('')}</ul>`).join('')}`,'練習');
   $('#hf').onsubmit=e=>{e.preventDefault();const q=$('#hf input').value.trim();go('#/find'+(q?'/'+encodeURIComponent(q):''))}},
-weak:weakPage,ask:askPage,set:settings,sent:sentPage,grow:growPage,can:canPage,story:storyPage,week:weekPage,mock,place,me,find:findPage,doc:docPage,my:myPage,sprint,match,
+weak:weakPage,ask:askPage,slip:slipPage,clear:clearPage,set:settings,sent:sentPage,grow:growPage,can:canPage,story:storyPage,week:weekPage,mock,place,me,find:findPage,doc:docPage,my:myPage,sprint,match,
 extra(){view(`<h1>單字加強</h1><p class="lead">字庫以外的單字練習，可以照需要挑著做。</p>${extraList()}`,'單字加強')},
 ...Object.fromEntries(['collo','phrasal','syn','irreg','conf','err','family','stress'].map(k=>[k,a=>setPage(k,a)])),
 cloze(a){const p=/^\d+$/.test(a??'')&&PART6[a];if(!p)return view(`${back('#/mock','多益模擬')}<h1>段落填空</h1><p class="lead">多益 Part 6 的題型：每篇四格，三格選單字或文法，一格選整句。要看前後文才能作答，不計時，選完立刻看解說。</p><ul class="list">${PART6.map((x,i)=>`<li><a class="item" href="#/cloze/${i}"><span><span class="en" lang="en">${esc(x.t)}</span><small>${esc(x.k)}，${esc(x.z)}</small></span>${doneTag('c'+i)}</a></li>`).join('')}</ul>`,'段落填空');
@@ -478,9 +478,9 @@ function followView(r,{h,n,key}){const P2=r.b.map(sentences),L=P2.flat();let k=0
   const loop=async()=>{const g=++gen,live=()=>run&&g===gen&&$('#ft');while(live()){draw();const slow=$('#fs').checked?.72:1;await sayOne(L[k],0,slow);if(!live())return;if($('#fw').checked){$('#fp').innerHTML='輪到你唸，按這裡暫停';await new Promise(z=>setTimeout(z,900+L[k].length*75/slow));if(!live())return;$('#fp').innerHTML='暫停'}else{await new Promise(z=>setTimeout(z,350));if(!live())return}
       if(k===L.length-1){halt();k=0;draw();logAnswer('speak',true);if(key)markDone(key,100,'speak');$('#fp').innerHTML=I.play+'再來一次';toast('整篇跟讀完成');return}k++}};
   $('#fp').onclick=()=>{if(run)return halt();if(noVoice())return;run=true;stopSay();$('#fp').innerHTML='暫停';loop()};
-  const jump=d=>{k=(k+d+L.length)%L.length;if(run){gen++;stopSay();$('#fp').innerHTML='暫停';loop()}else{draw();say(L[k],$('#fs').checked?.72:1)}};$('#f1').onclick=()=>jump(-1);$('#f2').onclick=()=>jump(1);draw();onLeave(()=>{run=false;gen++});
+  const jump=d=>{k=(k+d+L.length)%L.length;if(run){gen++;stopSay();$('#fp').innerHTML='暫停';loop()}else{draw();say(L[k],$('#fs').checked?.72:1)}};$('#f1').onclick=()=>jump(-1);$('#f2').onclick=()=>jump(1);draw();onLeave(()=>{run=false;gen++});const hd=new Set();
   if(!key)return; // 自己貼的文章不做語音辨識，聲音不會傳出去
-  micBox($('#mic'),alts=>{const b=alts.map(t=>[compare(L[k],t),t]).sort((x,y)=>y[0].pct-x[0].pct)[0];$('#res').innerHTML=`<div class="fb ${b[0].pct>=75?'':'no'}" role="status"><p><b>${b[0].pct>=75?'說得很清楚':'再試一次，或繼續下一句'}</b>，辨識相符 ${b[0].pct}%</p><p class="diff">${b[0].html}</p></div>`});
+  micBox($('#mic'),alts=>{if(!hd.has(k)&&addHard(L[k],alts))hd.add(k);const b=alts.map(t=>[compare(L[k],t),t]).sort((x,y)=>y[0].pct-x[0].pct)[0];$('#res').innerHTML=`<div class="fb ${b[0].pct>=75?'':'no'}" role="status"><p><b>${b[0].pct>=75?'說得很清楚':'再試一次，或繼續下一句'}</b>，辨識相符 ${b[0].pct}%</p><p class="diff">${b[0].html}</p></div>`});
   $('#mic').addEventListener('click',e=>{if(run&&e.target.closest('button'))halt()},true)}
 
 /* ============ 弱點分析 ============ */

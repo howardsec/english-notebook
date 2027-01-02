@@ -16,7 +16,7 @@ const LEVELS=[null,
 const KEY='english-notebook-v1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
-const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},mine:[],sent:[],fast:[],place:[],draft:{}});
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},mine:[],sent:[],fast:[],place:[],slip:{},hard:{},draft:{}});
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
@@ -67,6 +67,9 @@ function cleanProgress(o){
   if(Array.isArray(o.fast))r.fast=o.fast.filter(x=>Array.isArray(x)&&x.length===4&&int(x[0],1,D)&&int(x[1],0,600)&&int(x[2],0,999)&&int(x[3],1,5)).slice(-FMAX).map(x=>[...x]);
   if(int(s.ask,0,D))r.set.ask=s.ask;
   if(Array.isArray(o.place))r.place=o.place.filter(x=>obj(x)&&int(x.t,1,D)&&int(x.l,1,5)&&Array.isArray(x.h)&&x.h.length>0&&x.h.length<6&&x.h.every(n=>int(n,0,9))).slice(-60).map(({t,l,h})=>({t,l,h:[...h]}));
+  each(o.slip,50,(k,v)=>{if(!/^[a-z]$/.test(k)||!Array.isArray(v)||v.length!==5||!int(v[0],1,N)||!int(v[1],0,v[0])||!int(v[2],0,D)||!int(v[3],0,D)||!Array.isArray(v[4]))return;
+    r.slip[k]=[...v.slice(0,4),v[4].filter(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string'&&t.trim()&&t.length<=200)&&SENT.test(x[1])).slice(0,5).map(x=>x.map(t=>oneLine(t,200)))]});
+  each(o.hard,300,(k,v)=>{if(/^[a-z]{3,40}$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],1,N)&&int(v[1],0,2)&&int(v[2],0,D))r.hard[k]=[...v]});
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
   return r}
 /* 匯入：換一個新代號，檔案原本的練習量歸在原裝置名下 */

@@ -63,13 +63,13 @@ const edList=L=>`<ul class="edits">${L.map(e=>`<li><p class="en" lang="en"><s>${
 /* 在 el 裡顯示批改結果。回傳規則找到的錯誤數 */
 function showMend(el,text,{voice,past,min=0}={}){const src=pretty(text,voice),r=Mend.run(text,{voice,past}),n=(text.match(/[A-Za-z][A-Za-z'’-]*/g)||[]).length,tips=[...r.tips];
   if(min&&n<min&&!r.tips.length)tips.push(`這次寫了 ${n} 個字。再加一個原因（because …）或例子（for example, …），對話會更容易接下去。`);
-  const P=pairsOf(text,r.fixed,voice);
-  el.innerHTML=`<div class="fb ${r.hard?'mid':''}" role="status"><p><b>${r.hard?`建議修改 ${r.hard} 個地方`:'沒有找到常見的錯誤'}</b></p>${r.edits.length?edList(r.edits):''}${tips.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+  const P=pairsOf(text,r.fixed,voice),ks=el.dataset.rec?[]:addSlips(r.edits,P);el.dataset.rec=1;
+  el.innerHTML=`<div class="fb ${r.hard?'mid':''}" role="status"><p><b>${r.hard?`建議修改 ${r.hard} 個地方`:'沒有找到常見的錯誤'}</b></p>${r.edits.length?edList(r.edits):''}${slipHint(ks)}${ks.length?'<p class="small muted">有錯誤的句子會記到<a href="#/slip">個人弱點課</a>，只存在這台裝置，可以隨時刪除。</p>':''}${tips.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
    ${r.hard?`<div class="ex"><p class="muted small">改好的句子，畫線的是改過的地方</p><p class="en diff" lang="en">${compare(r.fixed,src).html}</p><div class="row" style="margin-top:8px"><button type="button" class="btn quiet" data-own data-say="${esc(r.fixed)}">${I.play}聽一次</button>${P.length?`<button type="button" class="btn quiet" id="ks">加入整句複習</button>`:''}</div></div>`:''}
    <div id="lt"><button type="button" class="btn quiet" id="lb1">用線上文法檢查再看一次</button><p class="small muted">內建規則只認得常見的錯誤，不能代替老師。線上檢查會把這段文字傳到國外的 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a>，請不要放入個人資料或公司機密。</p></div>`;
   const keep=(b,L)=>{if(b)b.onclick=()=>{const k=L.map(([x,y])=>addSent(y,x,'f'));b.disabled=true;toast(k.includes('ok')?SAYS.ok:SAYS[k[0]])}};keep($('#ks',el),P);
   $('#lb1',el).onclick=async e=>{const b=e.currentTarget,box=$('#lt',el);b.disabled=true;b.textContent='檢查中…';const o=await Mend.online(r.fixed);if(!box.isConnected)return;
-    if(o.error){b.disabled=false;b.textContent='再試一次線上檢查';toast(o.error);return}
+    if(o.error){b.disabled=false;b.textContent='再試一次線上檢查';toast(o.error);return}addSlips(o.edits.filter(e=>!ks.includes(slipOf(e.why)?.k)),pairsOf(text,o.fixed,voice));
     box.innerHTML=o.edits.length?`<div class="fb mid"><p><b>線上檢查另外找到 ${o.edits.length} 個地方</b></p>${edList(o.edits)}</div><div class="ex"><p class="en" lang="en">${esc(o.fixed)} ${sayBtn(o.fixed,'播放',1)}</p><button type="button" class="btn quiet" id="k2s">加入整句複習</button></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a> 檢查，建議不一定都對，請自己判斷。</p>`:`<div class="fb"><p><b>線上檢查沒有再找到錯誤</b></p></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a> 檢查。</p>`;keep($('#k2s',box),pairsOf(text,o.fixed,voice))};
   return r}
 const aiPrompt=(L,l)=>`請擔任有耐心的英文老師，用繁體中文批改我的回答。我的程度約 ${LEVELS[l].cefr.replace('約 ','')}。\n每一題請提供：1. 修正後的句子 2. 每一處修改的原因 3. 母語者更自然的說法。\n最後整理出我最常犯的兩種錯誤，並各出一題讓我練習。\n\n${L.map((x,i)=>`${i+1}. ${x.q?'問題：'+x.q+'\n我的回答：':''}${x.a}`).join('\n\n')}`;
@@ -139,6 +139,6 @@ function aiPage(tb){const l=level();if(scene===null)scene=SCENES.findIndex(s=>s[
   $('#sc1').onchange=e=>{scene=+e.target.value;draw()};$('#sm').onchange=e=>{min=+e.target.value;draw()};
   $('#sc2').onclick=async()=>{if(!await copyText($('#sp').value,'已複製，貼到 AI 工具就能開始')){$('#sp').focus();$('#sp').select()}};
   $('#sv').onclick=()=>{const L=parseFix($('#sb').value);$('#so').innerHTML=L.length?`<div class="fb"><p><b>找到 ${L.length} 句</b></p>${edList(L.map(([y,x,w])=>({from:x,to:y,why:w||'對照兩句，看看差在哪裡。'})))}</div><div class="row"><button class="btn main" id="sy">全部加入整句複習</button></div>`:'<p class="muted">沒有找到可以整理的句子。每一行要有原句和改正後的句子，中間用 =&gt; 隔開。</p>';
-    if($('#sy'))$('#sy').onclick=e=>{const n=L.filter(([y,x])=>addSent(y,x,'f')==='ok').length;e.target.disabled=true;logAnswer('speak',true);markDone('_',0,'speak');toast(n?`已加入 ${n} 句`:'這些句子都已經加入過了')}}}
+    if($('#sy'))$('#sy').onclick=e=>{L.forEach(([y,x])=>addSlips(Mend.run(x,{voice:true}).edits,[[x,y]]));const n=L.filter(([y,x])=>addSent(y,x,'f')==='ok').length;e.target.disabled=true;logAnswer('speak',true);markDone('_',0,'speak');toast(n?`已加入 ${n} 句`:'這些句子都已經加入過了')}}}
 /* 救場句整組加入複習 */
 const rescueRow=i=>{let n=0;RESCUE[i].q.forEach(q=>{if(addSent(q[0].replace('___',q[1][0]),q[3],'z')==='ok')n++});toast(n?`已加入 ${n} 句到整句複習`:'這一組都已經加入了')};
