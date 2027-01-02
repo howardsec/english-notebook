@@ -18,7 +18,7 @@ const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,r
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S={...blank(),...o,id:o.id||legacyId(o.log),set:{...blank().set,...o.set}}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1){const b=blank(),r={};for(const k in b){const x=o[k];r[k]=x!=null&&typeof x===typeof b[k]&&Array.isArray(x)===Array.isArray(b[k])?x:b[k]}S={...r,id:typeof o.id==='string'&&o.id||legacyId(r.log),set:{...b.set,...r.set}}}}catch(e){}
 let saveWarned=false;
 function save(){saveLocal();if(typeof Sync!=='undefined')Sync.changed()}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('瀏覽器無法儲存進度，請檢查是否使用無痕模式')}}}
@@ -53,8 +53,8 @@ function cleanProgress(o){
   const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
   if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if(['auto','light','dark'].includes(s.theme))r.set.theme=s.theme;if([1,2,3].includes(s.size))r.set.size=s.size;if(s.accent==='mix'||Object.hasOwn(ACC,s.accent))r.set.accent=s.accent;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
   each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
-  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRACSVW]\d{1,4})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
-  const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,40,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
+  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRACSVW]\d{1,4}|v[1-5]-\d{1,3})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
+  const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,120,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
@@ -186,7 +186,7 @@ let mixNow=false; // 口音練習時暫時輪流，不改設定
 function accFor(t){const a=S.set.accent;if(!mixNow&&a!=='mix')return a==='auto'?'':a;const L=accents().filter(x=>/US|GB|AU/.test(x)),M=L.length>1?L:accents();let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return M[h%M.length]||''}
 let localOnly=false;
 const usable=()=>localOnly?VOICES.filter(v=>v.localService):VOICES;
-const noVoice=()=>{if(!localOnly||usable().length)return false;toast('這台裝置沒有離線英文語音。為了不讓文章內容外傳，這裡不使用線上語音');return true};
+const noVoice=()=>{if(!localOnly||usable().length)return false;toast('這台裝置沒有離線英文語音。為了不讓你寫的內容外傳，這裡不使用線上語音');return true};
 function voice(n=0,acc=''){const VOICES=usable();const L=acc?VOICES.filter(v=>accOf(v)===acc):[];if(L.length){const p=L.find(v=>/Google|Samantha|Daniel|Karen|Aria|Jenny|Sonia|Natasha/.test(v.name))||L[0];return n?L.find(v=>v!==p)||VOICES.find(v=>v!==p)||p:p}
   const pick=VOICES.find(v=>v.name===S.set.voice)||VOICES.find(v=>/Google US|Samantha|Aria|Jenny/.test(v.name))||VOICES[0];if(!n)return pick;
   return VOICES.find(v=>v!==pick&&/Google UK English Male|Daniel|Alex|Aaron|Guy|Tom|David/.test(v.name))||VOICES.find(v=>v!==pick)||pick}
@@ -199,11 +199,13 @@ function stopSay(){sayToken++;window.speechSynthesis?.cancel()}
 function say(lines,rate=1,onLine,onEnd,accent){
   if(!window.speechSynthesis){toast('這個瀏覽器不支援語音朗讀');return}
   if(noVoice())return;
-  stopSay();const tk=sayToken;const L=typeof lines==='string'?[[0,lines]]:lines;const parts=[],acc=accent||accFor(L.map(x=>x[1]).join());
+  stopSay();const tk=sayToken,own=localOnly;const L=typeof lines==='string'?[[0,lines]]:lines;const parts=[],acc=accent||accFor(L.map(x=>x[1]).join());
   L.forEach(([w,t],i)=>(String(t).match(/[^.!?]+[.!?]*["”]?\s*/g)||[t]).forEach(p=>p.trim()&&parts.push([w,p.trim(),i])));
-  let k=0;const go=()=>{if(tk!==sayToken)return;if(k>=parts.length){onEnd&&onEnd();return}const[w,t,i]=parts[k++];const u=new SpeechSynthesisUtterance(t);const v=voice(w,acc);if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=S.set.rate*rate;if(w&&v===voice(0,acc))u.pitch=.75;
+  let k=0;const go=()=>{if(tk!==sayToken)return;if(k>=parts.length){onEnd&&onEnd();return}const[w,t,i]=parts[k++];const u=new SpeechSynthesisUtterance(t);const now=localOnly;localOnly=own;const v=voice(w,acc),v0=voice(0,acc);localOnly=now;if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate=S.set.rate*rate;if(w&&v===v0)u.pitch=.75;
     onLine&&onLine(i);u.onend=()=>setTimeout(go,60);u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted'&&tk===sayToken&&k===1)toast('無法播放語音，請確認音量或換一個語音')};window.__u=u;speechSynthesis.speak(u)};
   setTimeout(go,30)}
+/* 使用者自己寫的內容只用離線語音：部分瀏覽器的線上語音會把文字傳到語音服務 */
+function sayOwn(t,rate=1){const k=localOnly;localOnly=true;try{say(t,rate)}finally{localOnly=k}}
 const zhVoice=()=>speechSynthesis.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));
 /* 依序播放一段，zh=true 時用中文語音；沒有中文語音就停留片刻 */
 function sayOne(t,zh,rate=1){return new Promise(res=>{const tk=sayToken,v=zh?zhVoice():voice(0,accFor(t));if(!window.speechSynthesis||(zh&&!v)||(!zh&&noVoice()))return setTimeout(res,1200);const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?.lang||(zh?'zh-TW':'en-US');u.rate=zh?1:S.set.rate*rate;let ok=false;const end=()=>{if(!ok){ok=true;res(tk===sayToken)}};u.onend=end;u.onerror=end;window.__u=u;speechSynthesis.speak(u);setTimeout(end,3000+t.length*(zh?450:160)/rate)})}
@@ -232,7 +234,7 @@ function compare(target,said){const toks=target.split(/\s+/).filter(x=>/[A-Za-z0
 /* ---------- 其他 ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 const I={play:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',mic:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',check:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>'};
-const sayBtn=(t,l='播放')=>`<button class="icon" data-say="${esc(t)}" aria-label="${l}：${esc(t)}">${I.play}</button>`;
+const sayBtn=(t,l='播放',own)=>`<button class="icon" data-say="${esc(t)}"${own?' data-own':''} aria-label="${l}：${esc(t)}">${I.play}</button>`;
 /* 依實際字型量出四線格位置 */
 function measureRules(){const c=document.createElement('canvas').getContext('2d');c.font='100px '+getComputedStyle(document.documentElement).getPropertyValue('--en');const m=c.measureText('x'),h=c.measureText('h'),p=c.measureText('p');const fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent;if(!fa)return;const r=document.documentElement.style;
   r.setProperty('--base',(80+(fa-fd)/2)/100+'em');r.setProperty('--xh',m.actualBoundingBoxAscent/100+'em');r.setProperty('--asc',h.actualBoundingBoxAscent/100+'em');r.setProperty('--desc',p.actualBoundingBoxDescent/100+'em')}

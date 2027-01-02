@@ -122,6 +122,12 @@
 
 雲端同步目前沒有啟用：`js/config.js` 的用戶端 ID 是空的，頁面不會顯示這個功能，也不會連到 Google。以下是日後啟用時的設計。
 
+啟用前，要先把 `index.html` 的 Content-Security-Policy 換成下面這行，否則瀏覽器會擋下 Google 登入：
+
+```
+default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://www.googleapis.com/drive/ https://www.googleapis.com/upload/drive/ https://accounts.google.com/gsi/ https://oauth2.googleapis.com/revoke https://api.languagetool.org/v2/check; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+```
+
 - 啟用後，進度存在你自己的 Google 雲端硬碟隱藏資料夾，不會存到 GitHub。
 - 只要求 `drive.appdata` 權限，看不到其他檔案；授權只留在記憶體，關閉頁面就消失。
 - 作文草稿和語音設定不上傳。匯入檔和雲端檔都會先檢查格式，不認得的內容一律丟棄。
@@ -129,6 +135,15 @@
 - 同一個 `帳號.github.io` 底下的所有網站共用瀏覽器儲存空間，不要在同帳號架設不信任的網頁。
 
 修改程式後，要把 `sw.js` 裡的 `VERSION` 加一，手機才會更新。
+
+## 資安設計
+
+- 沒有帳號、密碼、伺服器和追蹤程式。進度、文章、錄音都留在這台裝置的瀏覽器。
+- 安全政策只允許執行自己的程式檔，對外只能連到 LanguageTool，而且要按按鈕才會送出。
+- 匯入檔、貼上的文章、線上檢查的回應都當成純文字顯示。
+- 你自己寫的句子、單字和文章，只用裝置內建的離線語音朗讀。
+- 被別的網站嵌入時不會執行。
+- 會離開裝置的內容只有三種：按「線上文法檢查」時的那段文字、用語音辨識作答時的聲音（由瀏覽器處理，Chrome 會傳到 Google）、你自己複製貼到 AI 工具的內容。
 
 ## 建議用法
 

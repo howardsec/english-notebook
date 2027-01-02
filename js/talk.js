@@ -6,15 +6,15 @@ const sentDue=()=>{const t=today();return S.sent.filter(x=>x[4]<=t).sort((a,b)=>
 function addSent(e,cue,kind){e=oneLine(e,300);cue=oneLine(cue,300);if(!SENT.test(e)||!cue)return 'bad';if(sentAt(e)>=0)return 'dup';if(S.sent.length>=SMAX)return 'full';S.sent.unshift([e,cue,kind,1,today(),0,0]);save();return 'ok'}
 const SAYS={ok:'已加入整句複習',dup:'這句已經在整句複習裡',full:`最多 ${SMAX} 句，請先刪除不需要的`,bad:'這句無法加入，請確認是完整的英文句子'};
 function gradeSent(x,ok){const t=today();if(ok&&x[4]<=t){x[3]=Math.min(7,x[3]+1);x[4]=t+GAP[x[3]]}else if(!ok){x[3]=1;x[4]=t+1}x[ok?5:6]++;save()}
-const sItem=x=>({t:'sent',x,ref:['e',x[0]],on:ok=>gradeSent(x,ok),sum:`<span class="en">${esc(x[0])}</span>`,snd:x[0]});
+const sItem=x=>({t:'sent',x,ref:['e',x[0]],on:ok=>gradeSent(x,ok),sum:`<span class="en">${esc(x[0])}</span>`,snd:x[0],own:1});
 function sentBox(box,it,done){const [a,cue,k]=it.x;
   box.innerHTML=`<p class="ask">${k==='f'?'這句要怎麼說才對？':'用英文說出整句。'}</p><div class="ex"><p class="${k==='f'?'en':''}" ${k==='f'?'lang="en"':''}>${esc(cue)}</p></div><form><textarea id="sx" lang="en" rows="2" aria-label="輸入整句英文" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><div id="dm"></div><div class="next"><button type="button" class="btn quiet" id="idk">想不起來，看答案</button><button class="btn main">檢查</button></div></form>`;
-  const f=$('form',box),ta=$('#sx'),model=`<p><span class="en" lang="en">${en(a)}</span> ${sayBtn(a)}</p>`,end=()=>{ta.disabled=true;$('#dm').remove();$('.next',f).remove()};
+  const f=$('form',box),ta=$('#sx'),model=`<p><span class="en" lang="en">${en(a)}</span> ${sayBtn(a,'播放',1)}</p>`,end=()=>{ta.disabled=true;$('#dm').remove();$('.next',f).remove()};
   dictBox($('#dm'),t=>{ta.value=t});if(!IOS)ta.focus({preventScroll:true});
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();f.requestSubmit()}};
-  $('#idk').onclick=()=>{end();add(box,fb(false,model));say(a);done(false)};
+  $('#idk').onclick=()=>{end();add(box,fb(false,model));sayOwn(a);done(false)};
   f.onsubmit=e=>{e.preventDefault();if(!ta.value.trim()){toast('先說出或寫下這個句子');return}const v=ta.value,c=compare(a,v);end();
-    if(plain(a)===plain(v)||c.exact){add(box,fb(true,model));say(a);return done(true)}
+    if(plain(a)===plain(v)||c.exact){add(box,fb(true,model));sayOwn(a);return done(true)}
     add(box,`<div class="fb mid"><p><b>和原本的句子不同</b></p>${model}<p class="diff">${c.html}</p><p class="small">畫線的是漏掉或寫得不一樣的字。意思和文法都對的話，可以算對。</p></div><div class="next" id="self"><button class="btn" data-s="0">要再練</button><button class="btn main" data-s="1">我說的也對</button></div>`);
     $$('[data-s]',box).forEach(b=>b.onclick=()=>{$('#self').remove();done(b.dataset.s==='1',{auto:true})});$('#self').scrollIntoView({block:'nearest'})}}
 function startSents(all){const d=all?sample(S.sent,10):sentDue().slice(0,15);if(!d.length){toast('目前沒有要複習的句子');return}
@@ -27,7 +27,7 @@ function sentPage(){const d=sentDue().length,t=today();
    <div class="row"><button class="btn main" id="sg" ${d?'':'disabled'}>${d?`複習 ${Math.min(15,d)} 句`:'今天沒有到期的句子'}</button><button class="btn" id="sn">加入 5 句適合我的例句</button>${S.sent.length&&!d?'<button class="btn" id="sa">先隨機練 10 句</button>':''}</div>
    <p class="small muted" style="margin-top:12px">問答批改、救場句和 AI 對話糾正的句子，也可以加到這裡。</p>
    <h2>自己加入句子</h2><form id="sf" class="set mform"><label for="se">英文句子</label><input type="text" id="se" lang="en" maxlength="300" autocomplete="off"><label for="sz">中文意思</label><input type="text" id="sz" maxlength="300" autocomplete="off"><span></span><button class="btn" style="width:fit-content">加入</button></form>
-   <h2>句子（${S.sent.length}）</h2>${S.sent.length?`<ul class="list co">${S.sent.slice(0,200).map((x,i)=>`<li>${sayBtn(x[0])}<div><p class="en" lang="en">${en(x[0])}</p><p class="muted small">${x[2]==='f'?'原本寫成：':''}${esc(x[1])}</p><p class="small muted">${x[3]>=4?'熟練':'學習中'}，${x[4]<=t?'今天複習':x[4]===t+1?'明天複習':`${x[4]-t} 天後複習`}</p><button class="btn quiet" data-sd="${i}">刪除</button></div></li>`).join('')}</ul>`:'<p class="muted">還沒有句子。按上面的「加入 5 句適合我的例句」就能開始。</p>'}`,'整句複習');
+   <h2>句子（${S.sent.length}）</h2>${S.sent.length?`<ul class="list co">${S.sent.slice(0,200).map((x,i)=>`<li>${sayBtn(x[0],'播放',1)}<div><p class="en" lang="en">${en(x[0])}</p><p class="muted small">${x[2]==='f'?'原本寫成：':''}${esc(x[1])}</p><p class="small muted">${x[3]>=4?'熟練':'學習中'}，${x[4]<=t?'今天複習':x[4]===t+1?'明天複習':`${x[4]-t} 天後複習`}</p><button class="btn quiet" data-sd="${i}">刪除</button></div></li>`).join('')}</ul>`:'<p class="muted">還沒有句子。按上面的「加入 5 句適合我的例句」就能開始。</p>'}`,'整句複習');
   $('#sg').onclick=()=>startSents();if($('#sa'))$('#sa').onclick=()=>startSents(true);
   $('#sn').onclick=()=>{const L=freshSents(5);L.forEach(x=>addSent(x[0],x[1],'z'));toast(L.length?`已加入 ${L.length} 句，現在就能練`:'這個程度的例句都加入了');route()};
   $('#sf').onsubmit=e=>{e.preventDefault();const r=addSent($('#se').value,$('#sz').value,'z');toast(r==='bad'&&!$('#sz').value.trim()?'請填上中文意思':SAYS[r]);if(r==='ok')route()};
@@ -65,12 +65,12 @@ function showMend(el,text,{voice,past,min=0}={}){const src=pretty(text,voice),r=
   if(min&&n<min&&!r.tips.length)tips.push(`這次寫了 ${n} 個字。再加一個原因（because …）或例子（for example, …），對話會更容易接下去。`);
   const P=pairsOf(text,r.fixed,voice);
   el.innerHTML=`<div class="fb ${r.hard?'mid':''}" role="status"><p><b>${r.hard?`建議修改 ${r.hard} 個地方`:'沒有找到常見的錯誤'}</b></p>${r.edits.length?edList(r.edits):''}${tips.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
-   ${r.hard?`<div class="ex"><p class="muted small">改好的句子，畫線的是改過的地方</p><p class="en diff" lang="en">${compare(r.fixed,src).html}</p><div class="row" style="margin-top:8px"><button type="button" class="btn quiet" data-say="${esc(r.fixed)}">${I.play}聽一次</button>${P.length?`<button type="button" class="btn quiet" id="ks">加入整句複習</button>`:''}</div></div>`:''}
-   <div id="lt"><button type="button" class="btn quiet" id="lb1">用線上文法檢查再看一次</button><p class="small muted">內建規則只認得常見的錯誤，不能代替老師。線上檢查會把這段文字傳到國外的 <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>，請不要放入個人資料或公司機密。</p></div>`;
+   ${r.hard?`<div class="ex"><p class="muted small">改好的句子，畫線的是改過的地方</p><p class="en diff" lang="en">${compare(r.fixed,src).html}</p><div class="row" style="margin-top:8px"><button type="button" class="btn quiet" data-own data-say="${esc(r.fixed)}">${I.play}聽一次</button>${P.length?`<button type="button" class="btn quiet" id="ks">加入整句複習</button>`:''}</div></div>`:''}
+   <div id="lt"><button type="button" class="btn quiet" id="lb1">用線上文法檢查再看一次</button><p class="small muted">內建規則只認得常見的錯誤，不能代替老師。線上檢查會把這段文字傳到國外的 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a>，請不要放入個人資料或公司機密。</p></div>`;
   const keep=(b,L)=>{if(b)b.onclick=()=>{const k=L.map(([x,y])=>addSent(y,x,'f'));b.disabled=true;toast(k.includes('ok')?SAYS.ok:SAYS[k[0]])}};keep($('#ks',el),P);
   $('#lb1',el).onclick=async e=>{const b=e.currentTarget,box=$('#lt',el);b.disabled=true;b.textContent='檢查中…';const o=await Mend.online(r.fixed);if(!box.isConnected)return;
     if(o.error){b.disabled=false;b.textContent='再試一次線上檢查';toast(o.error);return}
-    box.innerHTML=o.edits.length?`<div class="fb mid"><p><b>線上檢查另外找到 ${o.edits.length} 個地方</b></p>${edList(o.edits)}</div><div class="ex"><p class="en" lang="en">${esc(o.fixed)} ${sayBtn(o.fixed)}</p><button type="button" class="btn quiet" id="k2s">加入整句複習</button></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a> 檢查，建議不一定都對，請自己判斷。</p>`:`<div class="fb"><p><b>線上檢查沒有再找到錯誤</b></p></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a> 檢查。</p>`;keep($('#k2s',box),pairsOf(text,o.fixed,voice))};
+    box.innerHTML=o.edits.length?`<div class="fb mid"><p><b>線上檢查另外找到 ${o.edits.length} 個地方</b></p>${edList(o.edits)}</div><div class="ex"><p class="en" lang="en">${esc(o.fixed)} ${sayBtn(o.fixed,'播放',1)}</p><button type="button" class="btn quiet" id="k2s">加入整句複習</button></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a> 檢查，建議不一定都對，請自己判斷。</p>`:`<div class="fb"><p><b>線上檢查沒有再找到錯誤</b></p></div><p class="small muted">由 <a href="https://languagetool.org" target="_blank" rel="noopener noreferrer">LanguageTool</a> 檢查。</p>`;keep($('#k2s',box),pairsOf(text,o.fixed,voice))};
   return r}
 const aiPrompt=(L,l)=>`請擔任有耐心的英文老師，用繁體中文批改我的回答。我的程度約 ${LEVELS[l].cefr.replace('約 ','')}。\n每一題請提供：1. 修正後的句子 2. 每一處修改的原因 3. 母語者更自然的說法。\n最後整理出我最常犯的兩種錯誤，並各出一題讓我練習。\n\n${L.map((x,i)=>`${i+1}. ${x.q?'問題：'+x.q+'\n我的回答：':''}${x.a}`).join('\n\n')}`;
 
@@ -93,7 +93,7 @@ function askRun(g,gi){const log=[];let i=0;
       $('#ck').textContent='改好了，再檢查';$('#nx1').hidden=false;if(Q)$('#mo1').hidden=false;if(!g)markDone('_',0,'ask');$('#rs1').scrollIntoView({block:'start',behavior:'instant'})};
     $('#nb').onclick=()=>{if(!g){return step()}i++;if(i<g.q.length)step();else end()};window.scrollTo(0,0)};
   const end=()=>{const ok=log.filter(x=>!x.n).length,ni=nextOf(ASK,gi),nx=ASK[ni];if(log.length)markDone('A'+gi,Math.round(100*ok/g.q.length),'ask');
-    view(`${back('#/ask','問答批改')}<h1>${esc(g.t)}完成</h1><p class="lead">${log.length?`回答了 ${log.length} 題，其中 ${ok} 題沒有找到錯誤。`:'這次只看了參考回答。下次試著先說說看，說錯也沒關係。'}</p>${log.length?`<ul class="list">${log.map(x=>`<li style="padding:12px 4px"><p class="muted small en" lang="en">${esc(x.q)}</p><p class="en" lang="en" style="margin:4px 0">${esc(x.f)} ${sayBtn(x.f)}</p></li>`).join('')}</ul><div class="ex"><p>想要更完整的講解，可以把這次的回答貼到 ChatGPT、Claude 或 Gemini。貼上前，請先拿掉個人資料。</p><button class="btn" id="ca">複製給 AI 批改</button></div>`:''}<div class="next" style="justify-content:flex-start"><button class="btn" id="re">再練一次</button><a class="btn" href="#/home">今天的練習</a>${nx?`<a class="btn main" href="#/ask/${ni}">下一個主題：${esc(nx.t)}</a>`:''}</div>`,g.t);
+    view(`${back('#/ask','問答批改')}<h1>${esc(g.t)}完成</h1><p class="lead">${log.length?`回答了 ${log.length} 題，其中 ${ok} 題沒有找到錯誤。`:'這次只看了參考回答。下次試著先說說看，說錯也沒關係。'}</p>${log.length?`<ul class="list">${log.map(x=>`<li style="padding:12px 4px"><p class="muted small en" lang="en">${esc(x.q)}</p><p class="en" lang="en" style="margin:4px 0">${esc(x.f)} ${sayBtn(x.f,'播放',1)}</p></li>`).join('')}</ul><div class="ex"><p>想要更完整的講解，可以把這次的回答貼到 ChatGPT、Claude 或 Gemini。貼上前，請先拿掉個人資料。</p><button class="btn" id="ca">複製給 AI 批改</button></div>`:''}<div class="next" style="justify-content:flex-start"><button class="btn" id="re">再練一次</button><a class="btn" href="#/home">今天的練習</a>${nx?`<a class="btn main" href="#/ask/${ni}">下一個主題：${esc(nx.t)}</a>`:''}</div>`,g.t);
     if($('#ca'))$('#ca').onclick=()=>copyText(aiPrompt(log,g.l),'已複製，貼到你常用的 AI 工具即可');$('#re').onclick=route;window.scrollTo(0,0)};
   step()}
 
