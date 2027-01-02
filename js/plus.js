@@ -1,14 +1,14 @@
 /* 中斷後接著做、貼上自己的文章、全站搜尋、定期重測。畫面函式在 app.js 載入後才會執行 */
 
-/* ---------- 中斷後接著做：s 是一般練習，m 是多益模擬，t 是托福模擬。只存在這台裝置，不匯出也不同步 ---------- */
+/* ---------- 中斷後接著做：s 是一般練習，m 是多益模擬，t 是托福模擬，g 是英檢模擬。只存在這台裝置，不匯出也不同步 ---------- */
 const Resume=(()=>{const K='english-notebook-resume',DAYS=7;
   const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));return o&&typeof o==='object'?o:{}}catch(e){return {}}};
   const store=o=>{try{Object.keys(o).length?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K)}catch(e){}};
   const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
   const good={s:x=>Array.isArray(x.q)&&x.q.length>0&&x.q.length<400&&int(x.i,1,x.q.length)&&int(x.f,0,400)&&int(x.r,0,x.f)&&Array.isArray(x.w)&&typeof x.title==='string'&&/^#\/[\w\/-]*$/.test(x.home)&&/^[a-z]{1,12}$/.test(x.kind),
     m:x=>Array.isArray(x.q)&&x.q.length===5&&[RESPONSES,DIALOGS,PART5,PART6,READINGS].every((A,k)=>Array.isArray(x.q[k])&&x.q[k].length>0&&x.q[k].every(i=>int(i,0,A.length-1)))&&Array.isArray(x.a)&&x.a.every(Array.isArray)&&int(x.left,1,18e5),
-    t:x=>tGood(x)};
-  const get=()=>{const o=load(),r={};for(const k of ['s','m','t'])if(o[k]&&today()-o[k].d<DAYS&&today()>=o[k].d&&good[k](o[k]))r[k]=o[k];return r};
+    t:x=>tGood(x),g:x=>gGood(x)};
+  const get=()=>{const o=load(),r={};for(const k of ['s','m','t','g'])if(o[k]&&today()-o[k].d<DAYS&&today()>=o[k].d&&good[k](o[k]))r[k]=o[k];return r};
   const put=(k,x)=>store({...get(),[k]:{...x,d:today()}});
   const drop=k=>{if(!k)return store({});const o=get();delete o[k];store(o)};
   /* 一題存成「種類＋內容」，重新打開時照原樣重建 */
@@ -28,12 +28,12 @@ const Resume=(()=>{const K='english-notebook-resume',DAYS=7;
     keep({title,home,kind,key,items,i,first,right,wrong}){if(!items.every(x=>x.ref))return;
       put('s',{title,home,kind,key,i:Math.min(i,items.length),f:first,r:right,w:wrong.map(x=>items.indexOf(x)).filter(x=>x>=0),q:items.map(x=>x.retry?['r',...x.ref]:x.ref)})},
     start(k){const o=get()[k];if(!o){drop(k);toast('這份練習已經無法接續');return route()}
-      if(k==='m')return runMock(o);if(k==='t')return runToefl({q:o.q,k:o.k,a:o.a,left:o.left,on:o.on,...(o.m?{m:{...o.m}}:{})});
+      if(k==='m')return runMock(o);if(k==='t')return runToefl({q:o.q,k:o.k,a:o.a,left:o.left,on:o.on,...(o.m?{m:{...o.m}}:{})});if(k==='g')return runGept({v:o.v,z:o.z,q:o.q,k:o.k,a:o.a,left:o.left,on:o.on});
       const items=[];let bad=false;for(const r of o.q){let x=null;try{x=r[0]==='r'?build(items,r.slice(1)):build(items,r)}catch(e){}if(!x){bad=true;break}items.push(r[0]==='r'?{...x,retry:true}:x)}
       if(bad){drop(k);toast('這份練習的內容已經更新，無法接續');return route()}
       session({title:o.title,home:o.home,kind:o.kind,key:typeof o.key==='string'?o.key:undefined,items,at:o})},
-    box(only){const o=get();return ['s','m','t'].filter(k=>o[k]&&(!only||only===k)).map(k=>{const x=o[k],n=k==='m'?x.a.flat().filter(v=>v!=null).length:0;
-      return `<div class="fb keep"><p><b>上次還沒做完：${esc(k==='m'?'多益模擬':k==='t'?'托福模擬':x.title)}</b></p><p>${k==='m'?`已經作答 ${n} 題，還剩 ${Math.max(1,Math.round(x.left/6e4))} 分鐘。`:k==='t'?`考到${TSEC[TTYPE[x.q[x.k][0]][1]][0]}的${TTYPE[x.q[x.k][0]][0]}，完成 ${Math.round(100*x.k/x.q.length)}%。`:`做完 ${x.i} 題，共 ${x.q.length} 題。`}</p><div class="row"><button class="btn main" data-rz="${k}">接著做</button><button class="btn quiet" data-rx="${k}">不做了</button></div></div>`}).join('')},
+    box(only){const o=get();return ['s','m','t','g'].filter(k=>o[k]&&(!only||only===k)).map(k=>{const x=o[k],n=k==='m'?x.a.flat().filter(v=>v!=null).length:0;
+      return `<div class="fb keep"><p><b>上次還沒做完：${esc(k==='m'?'多益模擬':k==='t'?'托福模擬':k==='g'?`英檢${GV[x.v]}模擬`:x.title)}</b></p><p>${k==='m'?`已經作答 ${n} 題，還剩 ${Math.max(1,Math.round(x.left/6e4))} 分鐘。`:k==='t'?`考到${TSEC[TTYPE[x.q[x.k][0]][1]][0]}的${TTYPE[x.q[x.k][0]][0]}，完成 ${Math.round(100*x.k/x.q.length)}%。`:k==='g'?`考到${TSEC[gSec(x.q[x.k][0])][0]}的${GT[x.q[x.k][0]][0]}，完成 ${Math.round(100*x.k/x.q.length)}%。`:`做完 ${x.i} 題，共 ${x.q.length} 題。`}</p><div class="row"><button class="btn main" data-rz="${k}">接著做</button><button class="btn quiet" data-rx="${k}">不做了</button></div></div>`}).join('')},
     bind(){on('[data-rz]',e=>Resume.start(e.dataset.rz));on('[data-rx]',e=>{drop(e.dataset.rx);e.closest('.keep').remove()})}}})();
 
 /* ---------- 貼上自己的文章：另外存放，不放進進度檔，也不會同步 ---------- */
@@ -73,7 +73,7 @@ function docPage(id,sub){const d=id&&Docs.get(id);
 
 /* ---------- 全站搜尋 ---------- */
 /* 可以搜尋的功能：[網址, 名稱, 說明, 其他叫法] */
-const features=()=>[...HUB.flatMap(g=>g[1].map(x=>x[0]==='toefl'?[...x,'TOEFL 托福模擬考 全真']:x[0]==='mock'?[...x,'TOEIC 多益模擬考']:x)),...Object.entries(TTYPE).map(([t,x])=>['toefl/'+t,'托福：'+x[0],x[5],'TOEFL']),...Object.entries(SETS).filter(([,s])=>!s.h).map(([k,s])=>[k,s.n,s.d]),...STAB.map(([k,n])=>['speak/'+k,n,'口說']),...LTAB.map(([k,n])=>['listen/'+k,n,'聽力']),...WTAB.map(([k,n])=>['write/'+k,n,'寫作']),
+const features=()=>[...HUB.flatMap(g=>g[1].map(x=>x[0]==='toefl'?[...x,'TOEFL 托福模擬考 全真']:x[0]==='mock'?[...x,'TOEIC 多益模擬考']:x[0]==='gept'?[...x,'GEPT 全民英檢 全真']:x)),...Object.entries(GT).map(([t,x])=>['gept/'+t,`英檢${GV[t[0]]}：${x[0]}`,x[5],'GEPT']),...Object.entries(TTYPE).map(([t,x])=>['toefl/'+t,'托福：'+x[0],x[5],'TOEFL']),...Object.entries(SETS).filter(([,s])=>!s.h).map(([k,s])=>[k,s.n,s.d]),...STAB.map(([k,n])=>['speak/'+k,n,'口說']),...LTAB.map(([k,n])=>['listen/'+k,n,'聽力']),...WTAB.map(([k,n])=>['write/'+k,n,'寫作']),
   ['out','匯出單字','存成 Anki 檔或列印','Anki 列印 PDF'],['roots','字首字根與心智圖','用拆解的方式記單字'],['sprint','限時挑戰','60 秒內答對越多越好'],['match','配對遊戲','翻牌找出意思相同的英文和中文'],['cloze','段落填空','多益 Part 6'],['doc','自己的文章','貼上文章，查字、朗讀和跟讀'],['place','程度檢測','大約五分鐘','重新檢測'],['me','我的紀錄','成績和練習日曆'],
   ['set','設定與備份','程度、語音、提醒、畫面和備份','每日提醒 深色模式 字體大小 口音 語音 匯出 匯入 備份 每日目標 清除進度']];
 function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x00-\x7f]/.test(q),G=[];if(!q||(!zh&&q.length<2&&!/^[ai]$/.test(q)))return G;
