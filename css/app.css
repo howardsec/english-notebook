@@ -288,3 +288,11 @@ audio{width:100%;max-width:420px}.vcmp{display:grid;grid-template-columns:repeat
 h1+.facts{margin-top:14px}#fq+#fr{margin-top:12px}#sg1{margin-top:12px}.goal a{display:inline-flex;align-items:center;min-height:44px}.book .pct span{white-space:nowrap}.gi{min-height:40px}
 /* 首次下載與首頁回顧 */
 #ld{width:100%;max-width:420px;height:10px;accent-color:var(--green)}.ld .stuck{animation-delay:20s}.lderr .stuck{animation:none}.lderr #ldt,.lderr #ld{display:none}
+/* 備考計畫、影片跟讀、匯出單字 */
+.plan progress{display:block;width:min(260px,100%);height:8px;margin-top:8px;accent-color:var(--green)}.plan .item>span:first-child{flex:1;min-width:0}input[type=date]{border:1.5px solid var(--ink);border-radius:7px;padding:10px 13px;min-height:48px;background:var(--card);width:100%}input[type=file]{width:100%;min-height:44px}
+.vid{display:block;width:100%;max-height:44vh;background:#000;border-radius:8px;margin-bottom:12px}.vid.aud{height:54px;background:none}
+.cues{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto;border:1px solid var(--rule);border-radius:8px}.cues button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left}.cues .en{overflow-wrap:anywhere;min-width:0}.cues .cur{background:var(--mark)}.cues .cur .muted{color:var(--ink)}
+.sheet{width:100%;border-collapse:collapse}.sheet th,.sheet td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.sheet td:first-child{width:28%}.sheet td:nth-child(2){width:30%}
+@media print{:root,:root[data-theme]{--paper:#fff;--card:#fff;--ink:#000;--soft:#444;--rule:#999;--green:#000;--z:.8;color-scheme:light}#nav,#tabs,#toast,#pop,.skip,.noprint{display:none!important}body{display:block}main{padding:0!important;max-width:none!important}.pr main>:not(#sheet){display:none!important}.sheet tr{break-inside:avoid}.sheet thead{display:table-header-group}}
+.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;width:fit-content}
+input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:7px;padding:8px 16px;min-height:44px;margin-right:12px;cursor:pointer}.goal+.goal{margin-top:-8px}#vf+#vh{margin-top:12px}
