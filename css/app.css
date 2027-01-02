@@ -107,7 +107,7 @@ input.ruled::placeholder{color:var(--ph)}
 .units a{position:relative;overflow:hidden;border:1px solid var(--blue);border-radius:5px;text-align:center;padding:8px 0 12px;text-decoration:none;color:inherit;background:var(--card);font-variant-numeric:tabular-nums}
 .units a:hover{border-color:var(--ink)}
 .units i{position:absolute;left:0;bottom:0;height:5px;background:var(--green)}
-.units a.next{background:var(--mark)}
+.units a.cur{background:var(--mark)}
 .units.named{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}.units.named a{padding:11px 8px 15px}
 
 table{border-collapse:collapse;width:100%}
@@ -286,3 +286,5 @@ audio{width:100%;max-width:420px}.vcmp{display:grid;grid-template-columns:repeat
 .prose .zh{font-family:var(--ui);font-size:calc(16px*var(--z));color:var(--soft);margin-top:-6px}.w.kn{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:4px}.list .item.off{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 6px;color:var(--soft)}#vm{margin-top:10px}#vn .row,#sg0 .row{margin-top:12px}
 /* 間距與可點範圍 */
 h1+.facts{margin-top:14px}#fq+#fr{margin-top:12px}#sg1{margin-top:12px}.goal a{display:inline-flex;align-items:center;min-height:44px}.book .pct span{white-space:nowrap}.gi{min-height:40px}
+/* 首次下載與首頁回顧 */
+#ld{width:100%;max-width:420px;height:10px;accent-color:var(--green)}.ld .stuck{animation-delay:20s}.lderr .stuck{animation:none}.lderr #ldt,.lderr #ld{display:none}

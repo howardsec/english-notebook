@@ -1,4 +1,6 @@
 /* 核心：進度儲存、間隔複習、字典查詢、語音、文字比對 */
+/* 字庫分四份下載，少一份就不啟動，改顯示說明 */
+if(DB.n!==4){document.documentElement.classList.add('lderr');throw new Error('字庫沒有載入完整')}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
