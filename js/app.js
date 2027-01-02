@@ -140,12 +140,13 @@ function startReview(){const d=due().slice(0,40),m=mineDue().slice(0,40-d.length
 
 /* ============ 頁面 ============ */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const NAV=[['home','今天的練習'],['find','搜尋'],['sounds','字母與發音'],['vocab','單字'],['my','我的單字本'],['sent','整句複習'],['extra','單字加強'],['grammar','文法'],['listen','聽力'],['speak','口說'],['read','閱讀'],['write','寫作'],['ask','問答批改'],['mock','多益模擬'],['wrong','錯題本'],['weak','弱點分析'],['me','我的紀錄']];
+const NAV=[['home','今天的練習'],['find','搜尋'],['sounds','字母與發音'],['vocab','單字'],['my','我的單字本'],['sent','整句複習'],['week','主題週'],['story','連載故事'],['extra','單字加強'],['grammar','文法'],['listen','聽力'],['speak','口說'],['read','閱讀'],['write','寫作'],['ask','問答批改'],['mock','多益模擬'],['wrong','錯題本'],['weak','弱點分析'],['can','能力清單'],['grow','口說成長紀錄'],['me','我的紀錄']];
 const TAB=[['home','今天','M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],['vocab','單字','M4 7h13v13H4zM8 4h12v12M7.5 12h6M7.5 15.5h4'],['grammar','文法','M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14'],['more','練習','M5 11a7 7 0 0 0 14 0M12 18v3M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z'],['me','紀錄','M5 20V10M12 20V4M19 20v-7']];
 /* 手機「練習」頁的分組。搜尋放在頁面最上方 */
 const HUB=[['聽說讀寫',[['ask','問答批改','回答英文問題，指出哪裡要改、為什麼'],['listen','聽力','情境對話、學術講座、文章填空、連音弱讀'],['speak','口說','限時開口、救場句、AI 對話、選擇對話、跟讀'],['read','閱讀','短文、商務信件、貼上自己的文章'],['write','寫作','句子重組、句子改寫、中翻英、寫作任務'],['sounds','字母與發音','26 個字母、自然發音、KK 音標']]],
+  ['故事與主題',[['story','連載故事','一天一集，看完才知道接下來發生什麼事'],['week','主題週','單字、聽力、閱讀、口說圍繞同一個主題']]],
   ['單字與考試',[['extra','單字加強','搭配詞、易混淆字、單字重音、配對遊戲'],['my','我的單字本','加入自己遇到的字，一起排進複習'],['mock','多益模擬','限時模擬、句子與段落填空、商務對話']]],
-  ['複習',[['sent','整句複習','看中文說出整句英文，練到能直接開口'],['wrong','錯題本','文法、聽力、閱讀和多益答錯的題目'],['weak','弱點分析','看哪個文法重點和題型最需要加強']]]];
+  ['複習與進步',[['sent','整句複習','看中文說出整句英文，練到能直接開口'],['wrong','錯題本','文法、聽力、閱讀和多益答錯的題目'],['weak','弱點分析','看哪個文法重點和題型最需要加強'],['can','能力清單','完成小任務，看看自己能做到哪些事'],['grow','口說成長紀錄','每 30 天錄同一題，和以前的自己比較']]]];
 function drawTabs(cur){const c=cur==='find'||HUB.some(g=>g[1].some(h=>h[0]===cur))?'more':cur==='place'?'home':cur;$('#tabs').innerHTML=TAB.map(([k,n,d])=>`<a href="#/${k}" ${k===c?'aria-current="page"':''}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}
 function drawNav(cur){drawTabs(cur);$('#nav').innerHTML=`<div class="plate"><b>英文自學簿</b><span>程度：${LEVELS[level()].n}<br>連續練習 ${streak()} 天</span></div><ul>${NAV.map(([k,n])=>`<li><a href="#/${k}" ${k===cur?'aria-current="page"':''}>${n}</a></li>`).join('')}</ul>`;$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
 
@@ -170,10 +171,10 @@ home(){
   const did=(arr,p)=>arr.findIndex((_,i)=>S.done[p+i]?.t===today());
   rows.forEach(r=>{let m=names[r[0]];if(!m||!r[4])return;if(r[0]==='listen'&&did(DIALOGS,'l')<0){const a=did(READINGS,'d'),b=did(LINKS,'j'),c=did(LECTURES,'L');if(c>=0){r[1]='學術講座：'+LECTURES[c].z;return}if(a>=0){r[1]='文章填空：'+READINGS[a].t;return}if(b>=0){r[1]='連音與弱讀：'+LINKS[b].t;return}}const j=did(m[0],m[1]);const g=SETS[m[0]===REWRITE?'rewrite':r[0]];r[1]=j<0?m[2]:(g?g.n+'：':'')+m[0][j].t}); // 已完成的項目顯示今天做過的內容
   const n=rows.filter(r=>r[4]).length;
-  view(`<div class="hd"><h1>${n===rows.length?'今天的練習都完成了':'今天的練習'}</h1><a class="btn quiet" href="#/find">搜尋</a></div>${Resume.box()}<p class="lead">${n===rows.length?'明天會有新的內容。還有力氣的話，可以從選單多練一項。':`照順序做完${'五六七'[rows.length-5]}項，大約 ${rows.length*5} 分鐘。`}</p>
+  view(`<div class="hd"><h1>${n===rows.length?'今天的練習都完成了':'今天的練習'}</h1><a class="btn quiet" href="#/find">搜尋</a></div>${Resume.box()}<p class="lead">${n===rows.length?'明天會有新的內容。還有力氣的話，可以從選單多練一項。':`照順序做完${'五六七'[rows.length-5]}項，大約 ${rows.length*5} 分鐘。`}</p>${busyRow(k,n===rows.length)}
    <div class="goal"><span>今日新單字 <b>${nw}</b> / ${goal()}</span><progress max="${goal()}" value="${Math.min(nw,goal())}" aria-label="今日新單字進度"></progress><a href="#/me">調整目標與提醒</a></div>
    <ul class="today">${rows.map(r=>`<li class="${r[4]?'done':''}"><a ${r[3]?`href="${r[3]}"`:''}><span class="stamp">${r[4]?I.check:''}</span><span>${esc(r[1])}<small>${esc(r[2])}</small></span><span class="go">${r[4]?'完成':'開始'}</span></a></li>`).join('')}</ul>
-   ${retestBox()}${Sync.homeBox()}<h2>學習路線</h2>${shelf()}`);Sync.bind();Resume.bind();bindRetest();
+   ${vBox()}${retestBox()}${Sync.homeBox()}${sideList()}<h2>學習路線</h2>${shelf()}`);Sync.bind();Resume.bind();bindRetest();if($('#bz'))$('#bz').onclick=startBusy;
   on('a[href^="#go-"]',(e,x)=>{x.preventDefault();({'#go-review':startReview,'#go-wrong':()=>startWrong(),'#go-sent':()=>startSents(),'#go-quick':()=>startQuick(l),'#go-learn':()=>startLearn(l,u),'#go-shadow':()=>startSent('speak',l),'#go-order':()=>startSent('order',l)})[e.getAttribute('href')]()});bindShelf()},
 
 sounds(){view(`<h1>字母與發音</h1><p class="lead">先認識 26 個字母，再學「看到字母怎麼唸」。點任何一格都會播放發音。符號採用台灣常用的 KK 音標；單字卡上的音標來自字典，是英式標法，看起來會有些不同。</p>
@@ -280,7 +281,7 @@ wrong(f){const open=wrongOpen(),due=wrongDue(),won=wrongs(r=>r[0]>=3),t=today(),
   on('[data-rm]',e=>{delete S.wrong[e.dataset.rm];save();toast('已從錯題本移除');route()})},
 more(){view(`<h1>練習</h1><p class="lead">程度：${LEVELS[level()].n}。每一項都可以在裡面更換程度。</p><form id="hf" class="hf" role="search"><input type="search" aria-label="搜尋英文或中文" placeholder="輸入英文或中文" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">搜尋</button></form>${HUB.map(([t,l])=>`<h2>${t}</h2><ul class="list">${l.map(([k,n,d])=>`<li><a class="item" href="#/${k}"><span>${n}<small>${d}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join('')}</ul>`).join('')}`,'練習');
   $('#hf').onsubmit=e=>{e.preventDefault();const q=$('#hf input').value.trim();go('#/find'+(q?'/'+encodeURIComponent(q):''))}},
-weak:weakPage,ask:askPage,sent:sentPage,mock,place,me,find:findPage,doc:docPage,my:myPage,sprint,match,
+weak:weakPage,ask:askPage,sent:sentPage,grow:growPage,can:canPage,story:storyPage,week:weekPage,mock,place,me,find:findPage,doc:docPage,my:myPage,sprint,match,
 extra(){view(`<h1>單字加強</h1><p class="lead">字庫以外的單字練習，可以照需要挑著做。</p>${extraList()}`,'單字加強')},
 ...Object.fromEntries(['collo','phrasal','syn','irreg','conf','err','family','stress'].map(k=>[k,a=>setPage(k,a)])),
 cloze(a){const p=PART6[a];if(!p)return view(`${back('#/mock','多益模擬')}<h1>段落填空</h1><p class="lead">多益 Part 6 的題型：每篇四格，三格選單字或文法，一格選整句。要看前後文才能作答，不計時，選完立刻看解說。</p><ul class="list">${PART6.map((x,i)=>`<li><a class="item" href="#/cloze/${i}"><span><span class="en" lang="en">${esc(x.t)}</span><small>${esc(x.k)}，${esc(x.z)}</small></span>${doneTag('c'+i)}</a></li>`).join('')}</ul>`,'段落填空');
@@ -310,7 +311,7 @@ const replyItem=Q=>{const [q,a,b,c,h]=Q;return {t:'choice',qk:1,ref:['q',QKEY.ge
 const clozeHtml=(p,only=-1,plain)=>p.b.map(x=>`<p>${x.split(/\[(\d)\]/).map((t,k)=>k%2?only>=0&&t-1!==only?`<span class="gap in">${en(p.q[t-1][1][0])}</span>`:`<span class="gap" data-gap="${t-1}">(${t})</span>`:plain?esc(t):en(t)).join('')}</p>`).join('');
 const fillGap=(el,p)=>j=>{const g=$(`[data-gap="${j}"]`,el);g.className='gap in';g.innerHTML=en(p.q[j][1][0])};
 /* 對話與閱讀的錯題：連同原本的錄音或文章一起出題，文字稿作答後才顯示 */
-const TYPES={g:'文法',l:'聽力對話',a:'應答問題',r:'閱讀',p:'句子填空',c:'段落填空',k:'搭配詞',h:'片語動詞',s:'同義字',i:'不規則動詞',x:'圖表聽力',f:'易混淆字',e:'中式英文改錯',b:'選擇對話',j:'連音弱讀',n:'單字重音',q:'詞性變化',u:'句子改寫',L:'學術講座',R:'救場句'};
+const TYPES={g:'文法',l:'聽力對話',a:'應答問題',r:'閱讀',p:'句子填空',c:'段落填空',k:'搭配詞',h:'片語動詞',s:'同義字',i:'不規則動詞',x:'圖表聽力',f:'易混淆字',e:'中式英文改錯',b:'選擇對話',j:'連音弱讀',n:'單字重音',q:'詞性變化',u:'句子改寫',L:'學術講座',R:'救場句',S:'連載故事'};
 const srcItem=o=>{const [q,opts]=o.q,base={t:'choice',qk:1,ref:['q',QKEY.get(o.q)],oen:1,opts,on:ok=>markQ(o.q,ok),sum:`<span class="en">${esc(q)}</span>　${esc(opts[0])}`};
   if(o.t==='l'){const d=DIALOGS[o.i];return {...base,head:`<p class="muted">聽力：${esc(d.t)}</p><div class="row" style="margin-bottom:14px"><button class="btn" data-dlg="${o.i}">${I.play}播放</button><button class="btn quiet" data-dlg="${o.i}" data-slow>慢速播放</button></div><p class="ask en" style="font-size:calc(20px*var(--z))">${en(q)}</p>`,why:d.d.map(x=>`<p><span class="en">${en(x[1])}</span><br><span class="small">${esc(x[2])}</span></p>`).join('')}}
   if(o.t==='x'){const d=CHARTS[o.i];return {...base,head:`<p class="muted">圖表聽力：${esc(d.t)}</p>${chartHtml(d)}<div class="row" style="margin:14px 0"><button class="btn" data-dlg="x${o.i}">${I.play}播放</button><button class="btn quiet" data-dlg="x${o.i}" data-slow>慢速播放</button></div><p class="ask en" style="font-size:calc(20px*var(--z))">${en(q)}</p>`,why:`<p>${esc(o.q[2])}</p>`+d.d.map(x=>`<p><span class="en">${en(x[1])}</span><br><span class="small">${esc(x[2])}</span></p>`).join('')}}
@@ -366,7 +367,7 @@ function graphPage(tb,a){const d=/^\d+$/.test(a??'')?CHARTS[a]:null;
   const tr=()=>{const s=$('#sc');s.hidden=!s.hidden;$('#tr').textContent=s.hidden?'顯示文字稿':'隱藏文字稿';$('#tr').setAttribute('aria-expanded',!s.hidden)};
   $('#pa').onclick=()=>say(lines);$('#ps').onclick=()=>say(lines,.72);$('#st').onclick=stopSay;$('#tr').onclick=tr;
   qform($('#qs'),d.q,{kind:'listen',onDone:(p,r,n)=>{markDone('x'+a,p,'listen');if($('#sc').hidden)tr();const ni=+a+1,nx=CHARTS[ni];finishBlock(p,r,n,nx&&['#/listen/graph/'+ni,'下一段：'+nx.t])}})}
-const wrongItem=k=>{const o=QOF.get(k),s=Object.values(SETS).find(x=>x.k===o.t);return s?s.item(o.q):o.t==='g'||o.t==='p'?fillItem(o.q,o.n):o.t==='a'?replyItem(o.q):o.t==='b'?bItem(o.q):o.t==='L'?lecItem(o):srcItem(o)};
+const wrongItem=k=>{const o=QOF.get(k),s=Object.values(SETS).find(x=>x.k===o.t);return s?s.item(o.q):o.t==='g'||o.t==='p'?fillItem(o.q,o.n):o.t==='a'?replyItem(o.q):o.t==='b'?bItem(o.q):o.t==='L'?lecItem(o):o.t==='S'?storyItem(o):srcItem(o)};
 function startWrong(keys){const all=Array.isArray(keys)?keys:wrongDue(),d=all.slice(0,15).sort((a,b)=>QOF.get(a).t.localeCompare(QOF.get(b).t)||QOF.get(a).i-QOF.get(b).i);if(!d.length){toast('目前沒有要複習的錯題');return}
   session({title:'錯題複習',home:'#/wrong',kind:'wrong',items:d.map(wrongItem),onEnd:!Array.isArray(keys)&&all.length>d.length?{n:'繼續複習',f:()=>startWrong()}:null})}
 const fillItem=(Q,t)=>{const [q,o,w]=Q;return {t:'choice',qk:1,ref:['q',QKEY.get(Q)],on:ok=>markQ(Q,ok),oen:1,head:`<p class="ask en">${en(q)}</p>`,opts:o,why:`<p>${esc(w)}</p>${t?`<p class="small muted">${esc(t)}</p>`:''}`,sum:`<span class="en">${esc(q.replace('___',o[0]))}</span>`,snd:q.replace('___',o[0])}};
@@ -477,7 +478,7 @@ function followView(r,{h,n,key}){const P2=r.b.map(sentences),L=P2.flat();let k=0
 
 /* ============ 弱點分析 ============ */
 const SMIN=5; // 至少答過幾題才拿來比較
-const SKILL={tR:['救場句',()=>startSet('rescue')],tL:['學術講座',()=>go('#/listen/lecture/'+pickLec(level()))],tq:['詞性變化',()=>startSet('family')],tu:['句子改寫',()=>startSet('rewrite')],tm:['文章聽力填空',()=>go('#/listen/fill/'+pickNext(READINGS,'d',level()))],tj:['連音與弱讀',()=>startSet('link')],tn:['單字重音',()=>startSet('stress')],tb:['選擇對話',()=>go('#/speak/choose/'+pickNext(CHOICE,'b',level()))],tf:['易混淆字',()=>startSet('conf')],te:['中式英文改錯',()=>startSet('err')],tl:['聽力對話',()=>go('#/listen/dialog/'+pickNext(DIALOGS,'l',level()))],ta:['應答問題',()=>startReply()],td:['句子聽寫',()=>startSent('dict',level())],tr:['閱讀',()=>go('#/read/'+pickNext(READINGS,'r',level()))],tp:['多益句子填空',()=>startFill()],tc:['多益段落填空',()=>go('#/cloze/'+pickNext(PART6,'c',4))],to:['句子重組',()=>startSent('order',level())],tz:['中翻英',()=>startSent('trans',level())],tk:['商務搭配詞',()=>startCollo()],th:['片語動詞',()=>startSet('phrasal')],ts:['同義字替換',()=>startSet('syn')],ti:['不規則動詞',()=>startSet('irreg')],tx:['圖表聽力',()=>go('#/listen/graph/'+pickNext(CHARTS,'x',4))],
+const SKILL={tS:['連載故事',()=>{const s=storyNow();go(s?`#/story/${s.s}${s.open?'/'+s.e:''}`:'#/story')}],tR:['救場句',()=>startSet('rescue')],tL:['學術講座',()=>go('#/listen/lecture/'+pickLec(level()))],tq:['詞性變化',()=>startSet('family')],tu:['句子改寫',()=>startSet('rewrite')],tm:['文章聽力填空',()=>go('#/listen/fill/'+pickNext(READINGS,'d',level()))],tj:['連音與弱讀',()=>startSet('link')],tn:['單字重音',()=>startSet('stress')],tb:['選擇對話',()=>go('#/speak/choose/'+pickNext(CHOICE,'b',level()))],tf:['易混淆字',()=>startSet('conf')],te:['中式英文改錯',()=>startSet('err')],tl:['聽力對話',()=>go('#/listen/dialog/'+pickNext(DIALOGS,'l',level()))],ta:['應答問題',()=>startReply()],td:['句子聽寫',()=>startSent('dict',level())],tr:['閱讀',()=>go('#/read/'+pickNext(READINGS,'r',level()))],tp:['多益句子填空',()=>startFill()],tc:['多益段落填空',()=>go('#/cloze/'+pickNext(PART6,'c',4))],to:['句子重組',()=>startSent('order',level())],tz:['中翻英',()=>startSent('trans',level())],tk:['商務搭配詞',()=>startCollo()],th:['片語動詞',()=>startSet('phrasal')],ts:['同義字替換',()=>startSet('syn')],ti:['不規則動詞',()=>startSet('irreg')],tx:['圖表聽力',()=>go('#/listen/graph/'+pickNext(CHARTS,'x',4))],
   vz:['看英文選中文',()=>startMode('zh')],ve:['看中文選英文',()=>startMode('en')],va:['聽發音選意思',()=>startMode('ear')],vs:['看中文拼單字',()=>startMode('spell')]};
 /* 同一個文法重點：課文題目加上考同一重點的多益填空 */
 function startTopic(i){const qs=[...GRAMMAR[i].q,...PART5.filter((_,k)=>P5TOPIC[k]===i)];session({title:GRAMMAR[i].t,home:'#/weak',kind:'grammar',items:sample(qs,10).map(q=>fillItem(q))})}
@@ -537,7 +538,7 @@ function me(){const ids=Object.values(S.w),ln=ids.filter(r=>r[0]).length,ms=ids.
   $('#ex').onclick=async()=>{const n=`英文自學簿進度-${new Date().toLocaleDateString('sv')}.json`,b=JSON.stringify(S);if(standalone||IOS){try{const f=new File([b],n,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}}
     const u=URL.createObjectURL(new Blob([b],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
   $('#im').onclick=()=>$('#fi').click();$('#fi').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>5e6)throw 0;const o=importProgress(JSON.parse(await f.text()));if(!o)throw 0;if(!confirm('匯入後會取代目前的進度，確定嗎？'))return;S=o;Resume.drop();save();applyLook(S.set);toast('進度已匯入');route()}catch(x){toast('這個檔案不是匯出的進度檔')}e.target.value=''};
-  $('#rs').onclick=()=>{if(confirm('確定要清除所有進度嗎？貼上的文章也會一起刪除，清除後無法復原。建議先匯出備份（文章不在匯出檔裡）。'+(Sync.enabled()?'這台裝置會停用同步，雲端的進度不會刪除。':''))){Sync.off();S=blank();Resume.drop();Docs.clear();save();applyLook(S.set);toast('進度已清除');go('#/home')}}}
+  $('#rs').onclick=()=>{if(confirm('確定要清除所有進度嗎？口說錄音和貼上的文章也會一起刪除，清除後無法復原。建議先匯出備份（錄音和文章不在匯出檔裡）。'+(Sync.enabled()?'這台裝置會停用同步，雲端的進度不會刪除。':''))){Sync.off();S=blank();Resume.drop();Docs.clear();Voice.clear();save();applyLook(S.set);toast('進度已清除');go('#/home')}}}
 
 /* ============ 路由與全域事件 ============ */
 const HOMEOF={doc:'read',play:'vocab',roots:'vocab',cloze:'mock',collo:'extra',phrasal:'extra',syn:'extra',irreg:'extra',conf:'extra',err:'extra',family:'extra',stress:'extra',sprint:'extra',match:'extra'}; // 這些頁面在選單上算哪一項
