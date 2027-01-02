@@ -16,7 +16,7 @@ const LEVELS=[null,
 const KEY='english-notebook-v1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
-const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},mine:[],sent:[],fast:[],place:[],slip:{},hard:{},plan:{},draft:{}});
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],toefl:[],wrong:{},stat:{},mine:[],sent:[],fast:[],place:[],slip:{},hard:{},plan:{},draft:{}});
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
@@ -55,13 +55,14 @@ function cleanProgress(o){
   const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
   if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if(['auto','light','dark'].includes(s.theme))r.set.theme=s.theme;if([1,2,3].includes(s.size))r.set.size=s.size;if(s.accent==='mix'||Object.hasOwn(ACC,s.accent))r.set.accent=s.accent;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
   each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
-  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRACSVW]\d{1,4}|v[1-5]-\d{1,3})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
+  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRACSTVW]\d{1,4}|v[1-5]-\d{1,3})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
   const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,120,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjnquLRS]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
-  each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-zLRS])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
+  if(Array.isArray(o.toefl))for(const m of o.toefl.slice(-200)){if(!obj(m)||!int(m.t,0,1e14))continue;const x={t:m.t};for(const k of 'rlws')if(int(m[k],0,100))x[k]=m[k];if(Object.keys(x).length>1)r.toefl.push(x)}
+  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjnquLRST]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-zLRST])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
   if(Array.isArray(o.sent))for(const x of o.sent.slice(0,SMAX)){if(!Array.isArray(x)||x.length!==7||typeof x[0]!=='string'||!SENT.test(x[0])||typeof x[1]!=='string'||!x[1].trim()||!/^[zf]$/.test(x[2])||!int(x[3],1,7)||!int(x[4],0,D)||!int(x[5],0,N)||!int(x[6],0,N)||r.sent.some(y=>y[0]===x[0]))continue;r.sent.push([x[0],oneLine(x[1],300),...x.slice(2)])}
   if(Array.isArray(o.fast))r.fast=o.fast.filter(x=>Array.isArray(x)&&x.length===4&&int(x[0],1,D)&&int(x[1],0,600)&&int(x[2],0,999)&&int(x[3],1,5)).slice(-FMAX).map(x=>[...x]);
@@ -82,9 +83,10 @@ function mergeProgress(r){
   for(const k in r.w){const x=Object.hasOwn(S.w,k)?S.w[k]:null,y=r.w[k],n=x?x[2]+x[3]:-1,m=y[2]+y[3];if(!x||m>n||(m===n&&(y[1]>x[1]||(y[1]===x[1]&&y[0]>x[0]))))S.w[k]=[...y]}
   for(const k in r.done){const x=S.done[k],y=r.done[k];S.done[k]={s:Math.max(x?.s||0,y.s),t:Math.max(x?.t||0,y.t)}}
   for(const [id,g] of [[r.id,r.log],...Object.entries(r.peers)]){if(!Object.keys(g).length)continue;mergeLog(id===S.id?S.log:S.peers[id]??={},g)}
-  const m=new Map([...(S.mock||[]),...r.mock].map(x=>[x.t,x]));S.mock=[...m.values()].sort((a,b)=>a.t-b.t).slice(-200)}
+  const m=new Map([...(S.mock||[]),...r.mock].map(x=>[x.t,x]));S.mock=[...m.values()].sort((a,b)=>a.t-b.t).slice(-200);
+  S.toefl=[...new Map([...(S.toefl||[]),...r.toefl].map(x=>[x.t,x])).values()].sort((a,b)=>a.t-b.t).slice(-200)}
 /* 要上傳的內容：只有學習進度，沒有草稿和語音設定 */
-function cloudCopy(p=S){const peers={...p.peers};const own=Object.fromEntries(Object.entries(p.log).filter(([,l])=>l.a||Object.keys(l.k).length));if(Object.keys(own).length)peers[p.id]=own;return {v:1,set:{level:p.set.level},w:p.w,done:p.done,log:{},peers,mock:p.mock||[]}}
+function cloudCopy(p=S){const peers={...p.peers};const own=Object.fromEntries(Object.entries(p.log).filter(([,l])=>l.a||Object.keys(l.k).length));if(Object.keys(own).length)peers[p.id]=own;return {v:1,set:{level:p.set.level},w:p.w,done:p.done,log:{},peers,mock:p.mock||[],toefl:p.toefl||[]}}
 
 /* ---------- 間隔複習：答對就拉長間隔，答錯重來 ---------- */
 const GAP=[0,1,3,7,14,30,60,120];

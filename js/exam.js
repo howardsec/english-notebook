@@ -8,30 +8,30 @@ const weekStart=(t=today())=>t-(t+3)%7;
 /* 考前留一段時間只複習：最多 14 天，時間短就留五分之一 */
 function planNeed(l,d){const left=stageIds(l).filter(i=>!boxOf(i)).length,days=d-today(),learn=Math.max(1,days-Math.min(14,Math.floor(days/5))),need=Math.ceil(left/learn);return {left,days,learn,need,goal:GOALS.find(g=>g>=need)||50,can:Math.min(left,learn*50)}}
 /* 三個階段：還有 60 天以上打底，15 到 60 天加強題型，最後兩週衝刺。
-   每項：[名稱, 每週幾次, 算哪些練習, 連結]。w 新單字、m 模擬、a 有練習的天數 */
+   每項：[名稱, 每週幾次, 算哪些練習, 連結]。w 新單字、m 多益模擬、t 托福模擬、a 有練習的天數 */
 const LI=['listen','link'],RD=['read','cloze'],WR=['write','rewrite','ask'],SP=['speak','rescue','ask'],GR=['grammar','conf','err','family','slip'],RV=['review','mine'];
 const STAGE={toeic:[[['聽力練習',3,LI,'#/listen'],['文法與單字加強',3,GR,'#/grammar'],['閱讀',2,RD,'#/read']],
     [['聽力練習',3,LI,'#/listen'],['段落填空與閱讀',3,RD,'#/cloze'],['文法弱點',2,GR,'#/weak'],['多益模擬',1,'m','#/mock']],
     [['複習單字',5,RV,'#/vocab'],['聽力練習',3,LI,'#/listen'],['錯題本',3,['wrong'],'#/wrong'],['多益模擬',2,'m','#/mock']]],
   toefl:[[['聽力練習',3,LI,'#/listen/lecture'],['閱讀',3,RD,'#/read'],['文法與改寫',2,[...GR,'write','rewrite'],'#/write/change']],
-    [['學術講座與聽力',3,LI,'#/listen/lecture'],['閱讀',3,RD,'#/read'],['口說',3,SP,'#/speak/quick'],['寫作',2,WR,'#/write']],
-    [['複習單字',5,RV,'#/vocab'],['錯題本',3,['wrong'],'#/wrong'],['口說',3,SP,'#/speak/quick'],['寫作',3,WR,'#/write']]],
+    [['學術講座與聽力',3,LI,'#/listen/lecture'],['閱讀',3,RD,'#/read'],['口說',3,SP,'#/speak/quick'],['寫作',2,WR,'#/write'],['托福模擬（一科也算）',1,'t','#/toefl']],
+    [['複習單字',5,RV,'#/vocab'],['錯題本',3,['wrong'],'#/wrong'],['口說',3,SP,'#/speak/quick'],['寫作',3,WR,'#/write'],['托福模擬（一科也算）',2,'t','#/toefl']]],
   gen:[[['聽力練習',3,LI,'#/listen'],['文法',3,GR,'#/grammar'],['閱讀',2,RD,'#/read']],
     [['聽力練習',3,LI,'#/listen'],['閱讀',3,RD,'#/read'],['口說',2,SP,'#/speak'],['寫作',2,WR,'#/write']],
     [['複習單字',5,RV,'#/vocab'],['錯題本',3,['wrong'],'#/wrong'],['聽力練習',3,LI,'#/listen'],['口說',2,SP,'#/speak']]]};
 const STN=['打底','加強題型','考前衝刺'],stageNo=n=>n>60?0:n>14?1:2;
 /* 這一週的項目：[名稱, 目標, 已完成, 單位, 連結] */
-function planWeek(p=S.plan){const w=weekStart(),D=Array.from({length:7},(_,i)=>dayAll(w+i)),n=p.d-today(),st=stageNo(n),days=K=>D.filter(l=>K.some(k=>l.k[k+'!'])).length,mocks=S.mock.filter(m=>dayNum(new Date(m.t))>=w&&dayNum(new Date(m.t))<w+7).length;
+function planWeek(p=S.plan){const w=weekStart(),D=Array.from({length:7},(_,i)=>dayAll(w+i)),n=p.d-today(),st=stageNo(n),days=K=>D.filter(l=>K.some(k=>l.k[k+'!'])).length,count=A=>A.filter(m=>dayNum(new Date(m.t))>=w&&dayNum(new Date(m.t))<w+7).length;
   const need=planNeed(p.l,p.d),L=[['有練習的天數',st===2?6:5,D.filter(l=>l.a).length,'天','#/home']];
   if(st<2&&need.left)L.push(['新單字',Math.min(need.left+D.reduce((s,l)=>s+(l.k.new||0),0),need.goal*5),D.reduce((s,l)=>s+(l.k.new||0),0),'字','#/vocab/'+p.l]);
-  for(const [t,g,K,h] of STAGE[p.t][st])L.push(K==='m'?[t,g,mocks,'次',h]:[t,g,days(K),'天',h]);return L}
+  for(const [t,g,K,h] of STAGE[p.t][st])L.push(K==='m'||K==='t'?[t,g,count(K==='m'?S.mock:S.toefl),'次',h]:[t,g,days(K),'天',h]);return L}
 /* 有計畫時，首頁每天的三項改照這張表（週一到週日），剛好對上每週項目。a 文法與單字、b 聽力或閱讀、c 口說寫作 */
 const XWEEK={toeic:[{a:'grammar conf grammar err grammar family grammar',b:'dialog read graph read fill read link',c:'choose write quick rewrite ask speak choose'},
     {a:'p5 grammar p5 conf p5 grammar err',b:'dialog cloze graph read fill cloze dialog',c:'quick write speak rewrite ask mock choose'},
     {a:'p5 p5 grammar p5 p5 grammar p5',b:'dialog cloze graph cloze dialog cloze graph',c:'quick speak mock ask quick mock speak'}],
   toefl:[{a:'grammar family grammar conf grammar err grammar',b:'lecture read fill read lecture read link',c:'rewrite quick ask task speak rewrite choose'},
-    {a:'grammar family grammar conf grammar err grammar',b:'lecture read fill read lecture read dialog',c:'quick task ask speak rewrite quick task'},
-    {a:'grammar err grammar family grammar conf grammar',b:'lecture read fill read lecture read lecture',c:'quick task ask speak rewrite quick task'}],
+    {a:'grammar family grammar conf grammar err grammar',b:'lecture read fill read lecture read dialog',c:'quick task ask speak rewrite tmock quick'},
+    {a:'grammar err grammar family grammar conf grammar',b:'lecture read fill read lecture read lecture',c:'quick tmock ask speak rewrite tmock task'}],
   gen:[{a:'grammar conf grammar err grammar family grammar',b:'dialog read fill read dialog read link',c:'write choose rewrite quick ask speak task'},
     {a:'grammar conf grammar err grammar family grammar',b:'dialog read fill read dialog read link',c:'quick task ask speak rewrite quick task'},
     {a:'grammar err grammar conf grammar family grammar',b:'dialog read fill read dialog read dialog',c:'quick task ask speak rewrite quick task'}]};
