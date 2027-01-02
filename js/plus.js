@@ -71,10 +71,15 @@ function docPage(id,sub){const d=id&&Docs.get(id);
   $('#dd').onclick=()=>{if(!confirm(`要刪除「${d.t}」嗎？刪除後無法復原。`))return;Docs.remove(d.id);toast('已刪除');go('#/doc')}}
 
 /* ---------- 全站搜尋 ---------- */
+/* 可以搜尋的功能：[網址, 名稱, 說明, 其他叫法] */
+const features=()=>[...HUB.flatMap(g=>g[1]),...Object.entries(SETS).filter(([,s])=>!s.h).map(([k,s])=>[k,s.n,s.d]),...STAB.map(([k,n])=>['speak/'+k,n,'口說']),...LTAB.map(([k,n])=>['listen/'+k,n,'聽力']),...WTAB.map(([k,n])=>['write/'+k,n,'寫作']),
+  ['out','匯出單字','存成 Anki 檔或列印','Anki 列印 PDF'],['roots','字首字根與心智圖','用拆解的方式記單字'],['sprint','限時挑戰','60 秒內答對越多越好'],['match','配對遊戲','翻牌找出意思相同的英文和中文'],['cloze','段落填空','多益 Part 6'],['doc','自己的文章','貼上文章，查字、朗讀和跟讀'],['place','程度檢測','大約五分鐘','重新檢測'],['me','我的紀錄','成績和練習日曆'],
+  ['set','設定與備份','程度、語音、提醒、畫面和備份','每日提醒 深色模式 字體大小 口音 語音 匯出 匯入 備份 每日目標 清除進度']];
 function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x00-\x7f]/.test(q),G=[];if(!q||(!zh&&q.length<2&&!/^[ai]$/.test(q)))return G;
   const re=zh?null:new RegExp('(^|[^a-z])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),has=(...a)=>a.some(s=>zh?s.includes(q):re.test(s.toLowerCase().replace(/’/g,"'")));
   const put=(t,L)=>{if(L.length)G.push([t,L])},link=(h,a,b)=>({h,a,b});
   const sense=i=>DB.W[i][2].replace(/（.*?）/g,'').split(/[；，、　\s]/).some(x=>x===q)?0:1;
+  put('功能',features().filter(f=>zh?f[1].includes(q)||(f[3]||'').includes(q):re.test((f[1]+' '+(f[3]||'')).toLowerCase())).map(f=>({h:'#/'+f[0],z:f[1],b:f[2]})));
   let w;if(zh)w=DB.W.flatMap((x,i)=>x[2].includes(q)?[i]:[]).map((i,k)=>[i,sense(i),k]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
   else{const ex=find(q);w=[...new Set([...(ex!==undefined?[ex]:[]),...DB.W.flatMap((x,i)=>x[0].toLowerCase().startsWith(q)?[i]:[])])]}
   put('單字',w.map(i=>({w:i})));
@@ -89,7 +94,8 @@ function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x0
   put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
   put('文法',GRAMMAR.flatMap((g,i)=>{const hit=has(g.t)?'':[...g.p,...g.x.flat()].find(x=>has(x));return hit===undefined?[]:[{h:'#/grammar/'+i,z:g.t,b:hit||LEVELS[g.l].n}]}));
   put('能力清單',CANDO.flatMap((c,i)=>has(c[1],c[2],c[4])?[{h:'#/can/'+i,z:c[1],b:c[2]}]:[]));
-  put('文章與對話',[...STORIES.flatMap((s,i)=>has(s.t,s.z,s.d)?[{h:'#/story/'+i,z:s.z,b:'連載故事'}]:[]),...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...LECTURES.flatMap((d,i)=>has(d.t,d.z,...d.p.flat())?[{h:'#/listen/lecture/'+i,z:d.z,b:'學術講座'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[]),...ASK.flatMap((g,i)=>has(g.t,g.d,...g.q.flatMap(q=>[q[0],q[1]]))?[{h:'#/ask/'+i,z:g.t,b:'問答批改'}]:[])]);
+  put('文章與對話',[...STORIES.flatMap((s,i)=>has(s.t,s.z,s.d)?[{h:'#/story/'+i,z:s.z,b:'連載故事'}]:[]),...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...LECTURES.flatMap((d,i)=>has(d.t,d.z,...d.p.flat())?[{h:'#/listen/lecture/'+i,z:d.z,b:'學術講座'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[]),...ASK.flatMap((g,i)=>has(g.t,g.d,...g.q.flatMap(q=>[q[0],q[1]]))?[{h:'#/ask/'+i,z:g.t,b:'問答批改'}]:[]),...WRITINGS.flatMap((w,i)=>has(w.t,w.i,w.a,...w.h)?[{h:'#/write/task/'+i,z:w.t,b:'寫作任務'}]:[]),...TALKS.flatMap((t,i)=>has(t[1],t[2],t[6])?[{h:'#/speak/talk/'+i,z:t[2],b:'自由發表'}]:[]),...ROLEPLAYS.flatMap((r,i)=>has(r.t,...r.r.flat())?[{h:'#/speak/role/'+i,z:r.t,b:'角色扮演'}]:[]),...PHRASES.flatMap(([n,l],i)=>has(n,...l.flat())?[{h:'#/speak/phrase/'+i,z:n+'句型',b:'商務句型'}]:[]),...CHARTS.flatMap((c,i)=>has(c.t,c.k,...c.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/graph/'+i,z:c.t,b:'圖表聽力'}]:[])]);
+  put('個人弱點課',SLIPS.flatMap(s=>has(s.t,...s.p)?[{h:'#/slip/'+s.k,z:s.t,b:s.p[0]}]:[]));
   put('例句',DB.X.filter(x=>zh?x[1].includes(q):re.test(x[0].toLowerCase())).sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length).slice(0,60).map(x=>({s:x})));
   return G}
 function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catch(e){}
@@ -99,7 +105,7 @@ function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catc
     :`<li><a class="item" href="${x.h}"><span>${x.a?`<span class="en" lang="en">${esc(x.a)}</span>`:esc(x.z)}<small>${esc(x.b)}</small></span><span class="go" aria-hidden="true">›</span></a></li>`;
   const draw=()=>{const q=$('#fq').value.trim(),G=findAll(q);
     $('#fr').innerHTML=G.length?G.map(([t,L],k)=>`<h2>${t}（${t==='例句'&&L.length>=60?'60 筆以上':L.length}）</h2><ul class="list">${L.slice(0,5).map(row).join('')}</ul>${L.length>5?`<button class="btn quiet" data-mr="${k}">顯示更多</button>`:''}`).join('')
-      :!q?'<p class="muted">可以搜尋單字、搭配詞、片語、同義字、不規則動詞、文法、文章和例句。</p>':`<p class="muted">${q.length<2&&!/[^\x00-\x7f]/.test(q)?'請至少輸入兩個字母。':'找不到相關內容，換個字試試。'}</p>${q.length>1&&MWORD.test(q)?`<a class="btn" href="#/my/${encodeURIComponent(q)}">加到我的單字本</a>`:''}`;
+      :!q?'<p class="muted">可以搜尋單字、片語、文法、文章、口說和寫作題目、例句，也可以找功能，例如「備份」。</p>':`<p class="muted">${q.length<2&&!/[^\x00-\x7f]/.test(q)?'請至少輸入兩個字母。':'找不到相關內容，換個字試試。'}</p>${q.length>1&&MWORD.test(q)?`<a class="btn" href="#/my/${encodeURIComponent(q)}">加到我的單字本</a>`:''}`;
     on('[data-mr]',e=>{const k=+e.dataset.mr;e.previousElementSibling.innerHTML=G[k][1].slice(0,60).map(row).join('');e.remove()})};
   let tm;$('#fq').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('#fq'))draw()},160)};onLeave(()=>clearTimeout(tm));
   /* 點進結果再返回時，保留搜尋的字 */

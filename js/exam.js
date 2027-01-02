@@ -25,6 +25,19 @@ function planWeek(p=S.plan){const w=weekStart(),D=Array.from({length:7},(_,i)=>d
   const need=planNeed(p.l,p.d),L=[['有練習的天數',st===2?6:5,D.filter(l=>l.a).length,'天','#/home']];
   if(st<2&&need.left)L.push(['新單字',Math.min(need.left+D.reduce((s,l)=>s+(l.k.new||0),0),need.goal*5),D.reduce((s,l)=>s+(l.k.new||0),0),'字','#/vocab/'+p.l]);
   for(const [t,g,K,h] of STAGE[p.t][st])L.push(K==='m'?[t,g,mocks,'次',h]:[t,g,days(K),'天',h]);return L}
+/* 有計畫時，首頁每天的三項改照這張表（週一到週日），剛好對上每週項目。a 文法與單字、b 聽力或閱讀、c 口說寫作 */
+const XWEEK={toeic:[{a:'grammar conf grammar err grammar family grammar',b:'dialog read graph read fill read link',c:'choose write quick rewrite ask speak choose'},
+    {a:'p5 grammar p5 conf p5 grammar err',b:'dialog cloze graph read fill cloze dialog',c:'quick write speak rewrite ask mock choose'},
+    {a:'p5 p5 grammar p5 p5 grammar p5',b:'dialog cloze graph cloze dialog cloze graph',c:'quick speak mock ask quick mock speak'}],
+  toefl:[{a:'grammar family grammar conf grammar err grammar',b:'lecture read fill read lecture read link',c:'rewrite quick ask task speak rewrite choose'},
+    {a:'grammar family grammar conf grammar err grammar',b:'lecture read fill read lecture read dialog',c:'quick task ask speak rewrite quick task'},
+    {a:'grammar err grammar family grammar conf grammar',b:'lecture read fill read lecture read lecture',c:'quick task ask speak rewrite quick task'}],
+  gen:[{a:'grammar conf grammar err grammar family grammar',b:'dialog read fill read dialog read link',c:'write choose rewrite quick ask speak task'},
+    {a:'grammar conf grammar err grammar family grammar',b:'dialog read fill read dialog read link',c:'quick task ask speak rewrite quick task'},
+    {a:'grammar err grammar conf grammar family grammar',b:'dialog read fill read dialog read dialog',c:'quick task ask speak rewrite quick task'}]};
+/* 今天依計畫要練什麼；沒有計畫或考試已過，回傳 null。太難的項目在低程度換成基本練習 */
+function examDay(d,l,p=S.plan){if(!planOk(p)||p.d<d)return null;const st=stageNo(p.d-d),W=XWEEK[p.t][st],n=(d+3)%7,g=k=>W[k].split(' ')[n];let use=g('a'),ear=g('b'),out=g('c');
+  if(l<2&&/^(conf|family)$/.test(use)||l<3&&use==='p5')use='grammar';if(l<3&&/^(lecture|graph)$/.test(ear)||l<2&&ear==='link')ear='dialog';if(l<3&&ear==='cloze'||ear==='read')ear='';return {use,ear,out,last:st===2}}
 const dText=d=>new Date(d*864e5).toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}),dIso=d=>new Date(d*864e5).toISOString().slice(0,10);
 function planRow(){const p=S.plan;if(!planOk(p))return '';const n=p.d-today();if(n<0)return `<p class="goal"><span>${EXAMS[p.t]}的考試日已經過了</span><a href="#/plan">更新計畫</a></p>`;const L=planWeek(p);
   return `<p class="goal"><span>${n?`距離${EXAMS[p.t]}還有 <b>${n}</b> 天`:`今天是${EXAMS[p.t]}的考試日`}</span><a href="#/plan">本週計畫 ${L.filter(x=>x[2]>=x[1]).length} / ${L.length} 項</a></p>`}
@@ -35,10 +48,10 @@ function planPage(edit){const p=S.plan,has=planOk(p),n=has?p.d-today():0;
      <p class="small muted" style="margin-top:14px">考試日期和規定請以官方公告為準。</p>${has?'<div class="next" style="justify-content:flex-start"><button class="btn quiet" id="px">刪除計畫</button></div>':''}`,'備考計畫');
     $('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pd').value,d=/^\d{4}-\d\d-\d\d$/.test(v)?Math.round(Date.parse(v+'T00:00:00Z')/864e5):0;if(!(d>t&&d<=t+730)){toast('請選明天以後、兩年以內的日期');return}S.plan={d,t:$('#pt').value,l:+$('#pl').value,s:has&&n>=0?p.s:t};save();if(location.hash==='#/plan')route();else go('#/plan')}}
   else{const N=planNeed(p.l,p.d),L=planWeek(p),st=stageNo(n),ok=L.filter(x=>x[2]>=x[1]).length,same=S.set.level===p.l&&goal()===N.goal;
-    view(`<h1>備考計畫</h1><dl class="facts"><div><dt>${EXAMS[p.t]}</dt><dd>${n?`還有 ${n} 天`:'就是今天'}</dd></div><div><dt>目前階段</dt><dd>${STN[st]}</dd></div><div><dt>本週完成</dt><dd>${ok} / ${L.length}</dd></div></dl><p class="muted">考試日：${dText(p.d)}</p>
+    view(`<h1>備考計畫</h1><dl class="facts"><div><dt>${EXAMS[p.t]}</dt><dd>${n?`還有 ${n} 天`:'就是今天'}</dd></div><div><dt>目前階段</dt><dd>${STN[st]}</dd></div><div><dt>本週完成</dt><dd>${ok} / ${L.length}</dd></div></dl><p class="muted">考試日：${dText(p.d)}。首頁每天的練習會照這個計畫安排。</p>
      <h2>本週要做的</h2><ul class="list plan">${L.map(([t,g,c,u,h])=>`<li class="${c>=g?'done':''}"><a class="item" href="${h}"><span>${t}<progress max="${g}" value="${Math.min(c,g)}" aria-label="${t}進度"></progress></span><span class="tag ${c>=g?'ok':''}">${c>=g?'完成':`${c} / ${g} ${u}`}</span></a></li>`).join('')}</ul><p class="small muted">每週一重新計算。${L.some(x=>x[3]==='天')?'「天」是這週有做那項練習的天數。':''}</p>
      <h2>單字進度</h2>${!N.left?`<p>${LEVELS[p.l].n}已經全部學過，接下來照每天的複習就好。</p>`:n===0?'<p>今天不用背新字，放輕鬆去考。</p>':N.need<=50?`<p>${LEVELS[p.l].n}還有 <b>${N.left}</b> 字。考前 ${N.days-N.learn} 天留給複習，每天學 <b>${N.need}</b> 個新字就能學完。</p>`:`<p>${LEVELS[p.l].n}還有 <b>${N.left}</b> 字，考前沒辦法全部學完。每天 50 個字，大約可以學 ${N.can} 字。建議改選字數較少的字庫，或延後考試日期。</p>`}
-     ${N.left&&n?same?'<p class="muted">每日練習已經照這個計畫安排。</p>':`<button class="btn" id="pa1">每日目標改成 ${N.goal} 字${S.set.level===p.l?'':`，程度改成${LEVELS[p.l].n}`}</button>`:''}
+     ${N.left&&n?same?'<p class="muted">每日單字量已經照這個計畫設定。</p>':`<button class="btn" id="pa1">每日目標改成 ${N.goal} 字${S.set.level===p.l?'':`，程度改成${LEVELS[p.l].n}`}</button>`:''}
      <h2>三個階段</h2><ul class="lesson">${[['打底','還有 60 天以上：累積單字、文法和聽力。'],['加強題型','剩 15 到 60 天：多做和考試相近的題型。'],['考前衝刺','最後兩週：複習學過的字、錯題，不再加新字。']].map(([a,b],i)=>`<li>${i===st?`<b>${a}（現在）</b>`:a}：${b}</li>`).join('')}</ul>
      <div class="next" style="justify-content:flex-start"><a class="btn" href="#/plan/edit">修改計畫</a><button class="btn quiet" id="px">刪除計畫</button></div>`,'備考計畫');
     if($('#pa1'))$('#pa1').onclick=()=>{S.set.goal=N.goal;S.set.level=p.l;lvSel=null;save();toast('每日練習已更新');route()}}

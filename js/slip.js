@@ -4,7 +4,8 @@
 const slipOf=why=>SLIPS.find(s=>s.m.test(why)),SLIPK=new Map(SLIPS.map(s=>[s.k,s]));
 /* 記下一次批改找到的錯誤。同一個主題在同一段文字裡只算一次 */
 function addSlips(edits,pairs){const seen=new Map();for(const e of edits){if(e.soft)continue;const s=slipOf(e.why);if(s&&!seen.has(s.k))seen.set(s.k,e)}
-  for(const [k,e] of seen){const r=S.slip[k]??=[0,0,0,0,[]],f=e.from.toLowerCase();r[0]++;r[1]++;r[2]=today();const p=pairs.find(([x])=>x.toLowerCase().includes(f))||(pairs.length===1?pairs[0]:null);
+  for(const [k,e] of seen){const f=e.from.toLowerCase(),p=pairs.find(([x])=>x.toLowerCase().includes(f))||(pairs.length===1?pairs[0]:null);if(p&&S.slip[k]?.[4].some(x=>plain(x[0])===plain(p[0])&&S.slip[k][1]))continue;
+    const r=S.slip[k]??=[0,0,0,0,[]];r[0]++;r[1]++;r[2]=today();
     if(p&&p[0].length<=200&&p[1].length<=200&&SENT.test(p[1])&&!r[4].some(x=>plain(x[0])===plain(p[0])))r[4]=[[oneLine(p[0],200),oneLine(p[1],200)],...r[4]].slice(0,5)}
   if(seen.size)save();return [...seen.keys()]}
 /* 要加強的主題：上次通過後又犯過。次數多的排前面 */
@@ -14,7 +15,7 @@ const ago=d=>{const n=today()-d;return n<=0?'今天':n===1?'昨天':`${n} 天前
 const slipHint=ks=>{const k=ks.filter(k=>S.slip[k]?.[1]>1).sort((a,b)=>S.slip[b][1]-S.slip[a][1])[0];return k?`<p>「${esc(SLIPK.get(k).t)}」最近出現 ${S.slip[k][1]} 次。<a href="#/slip/${k}">練這一課</a></p>`:''};
 function slipPage(k){const s=SLIPK.get(k);if(s)return slipLesson(s);const A=slipTodo(),D=slipDone(),free=SLIPS.filter(x=>!S.slip[x.k]);
   const li=(x,sub,tag)=>`<li><a class="item" href="#/slip/${x.k}"><span>${esc(x.t)}<small>${sub}</small></span><span class="tag ${tag==='已改善'?'ok':''}">${tag}</span></a></li>`;
-  view(`<h1>個人弱點課</h1><p class="lead">問答批改、限時開口和 AI 對話找到的錯誤，會依主題整理在這裡。每一課用你寫過的句子來練。</p>
+  view(`<h1>個人弱點課</h1><p class="lead">問答批改、寫作任務、限時開口和 AI 對話找到的錯誤，會依主題整理在這裡。每一課用你寫過的句子來練。</p>
    ${A.length?`<div class="row"><a class="btn main" href="#/slip/${A[0]}">先練：${esc(SLIPK.get(A[0]).t)}</a></div><h2>需要加強</h2><ul class="list">${A.map(k=>li(SLIPK.get(k),`最近一次：${ago(S.slip[k][2])}`,S.slip[k][1]+' 次')).join('')}</ul>`:`<div class="ex"><p>${D.length?'目前沒有需要加強的主題。':'還沒有紀錄。先回答幾個問題，就會知道自己常犯哪些錯。'}</p><a class="btn main" href="#/ask">去回答問題</a></div>`}
    ${D.length?`<h2>已改善</h2><p class="muted">練習通過後沒有再犯。再犯時會回到上面的清單。</p><ul class="list">${D.map(k=>li(SLIPK.get(k),`一共犯過 ${S.slip[k][0]} 次`,'已改善')).join('')}</ul>`:''}
    ${free.length?`<h2>其他常見錯誤</h2><ul class="list">${free.map(x=>li(x,esc(x.p[0]),'')).join('')}</ul>`:''}<p class="small muted" style="margin-top:20px">每個主題最多留 5 句你寫過的句子，只存在這台裝置，可以隨時刪除。匯出進度時會一起匯出。</p>`,'個人弱點課')}
