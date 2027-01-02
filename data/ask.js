@@ -59,7 +59,127 @@ const ASK=[
 ['Compare the way your parents grew up with the way you grew up.','比較你父母和你成長的方式。','Compared with my parents, I …','Compared with my parents, I had far more choices. They started working early, whereas I was able to finish college.','和父母相比，我的選擇多很多。他們很早就開始工作，而我能念完大學。'],
 ['If you had unlimited time and money, what problem would you try to solve?','如果有無限的時間和金錢，你想解決什麼問題？','If I had …, I would …','If I had unlimited resources, I would improve health care in remote areas, where patients often travel for hours to see a doctor.','如果有無限的資源，我會改善偏遠地區的醫療，那裡的病人常要花好幾個小時才能看到醫生。'],
 ['Is failure necessary for success? Support your answer with an example.','失敗是成功的必要條件嗎？請舉例說明。','I would say that … A good example is …','I would say that failure is useful but not necessary. A good example is a pilot, who learns mostly from training rather than from mistakes.','我會說失敗有用，但不是必要的。飛行員就是好例子，他們主要從訓練中學習，而不是從錯誤中學習。'],
-['How do you decide whether a source of information is reliable?','你怎麼判斷資訊來源可不可靠？','First, I check … I also …','First, I check who wrote it and when. I also look for other sources that report the same facts.','我會先看是誰寫的、什麼時候寫的，也會找其他報導相同事實的來源。']]}
+['How do you decide whether a source of information is reliable?','你怎麼判斷資訊來源可不可靠？','First, I check … I also …','First, I check who wrote it and when. I also look for other sources that report the same facts.','我會先看是誰寫的、什麼時候寫的，也會找其他報導相同事實的來源。']]},
+{l:1,t:'吃飯和點餐',d:'喜歡的餐廳、點飲料、自己煮',q:[
+['What do you want to drink?','你想喝什麼？','I want …, please.','I want a cup of hot tea, please. No sugar.','我想要一杯熱茶，謝謝，不加糖。'],
+['Do you like to eat at home or at a restaurant?','你喜歡在家吃，還是去餐廳吃？','I like to eat … because …','I like to eat at home because my mother cooks very well.','我喜歡在家吃，因為我媽媽很會煮。'],
+['What can you cook?','你會煮什麼？','I can cook …','I can cook eggs and rice. My sister likes my fried rice.','我會煮蛋和飯，我妹妹喜歡我做的炒飯。'],
+['What did you eat for breakfast today?','你今天早餐吃了什麼？','I ate …','I ate two eggs and some bread. I also drank a glass of milk.','我吃了兩顆蛋和一些麵包，也喝了一杯牛奶。'],
+["Is there any food you don't like?",'有什麼食物是你不喜歡的嗎？',"Yes. I don't like …","Yes. I don't like carrots, but I eat them because they are good for me.",'有，我不喜歡紅蘿蔔，但我還是會吃，因為對身體好。']]},
+{l:1,t:'買東西',d:'價錢、顏色、大小',q:[
+['Can I help you? What are you looking for?','需要幫忙嗎？你在找什麼？',"I'm looking for …","Yes, please. I'm looking for a blue shirt for my father.",'好，麻煩你。我在找一件藍色襯衫給我爸爸。'],
+['What color do you like?','你喜歡什麼顏色？','I like …','I like green. My bag and my shoes are green.','我喜歡綠色，我的包包和鞋子都是綠色的。'],
+['Is this one too big for you?','這件對你來說太大嗎？','Yes, it is. Do you have …?','Yes, it is. Do you have a small one?','對，太大了。有小的嗎？'],
+['Where do you buy your clothes?','你都在哪裡買衣服？','I buy my clothes …','I buy my clothes at a small store near my house.','我在家附近的一間小店買衣服。'],
+['What did you buy last week?','你上週買了什麼？','I bought …','I bought a new book and a birthday gift for my friend.','我買了一本新書，還有給朋友的生日禮物。']]},
+{l:1,t:'我的家',d:'房間、家事、鄰居',q:[
+['Where do you live?','你住在哪裡？','I live in …','I live in a small apartment in Taipei. It is near a park.','我住在台北的一間小公寓，在公園附近。'],
+['What is in your room?','你的房間裡有什麼？','There is … There are …','There is a bed and a desk in my room. There are many books, too.','我房間裡有一張床和一張書桌，還有很多書。'],
+['Who do you live with?','你和誰一起住？','I live with …','I live with my parents and my little brother.','我和爸媽還有弟弟一起住。'],
+['What do you do to help at home?','你在家會幫忙做什麼？','I … every day.','I wash the dishes every day. On Sunday, I clean my room.','我每天洗碗，星期天會打掃房間。'],
+['What is your favorite place at home?','家裡你最喜歡哪個地方？','My favorite place is …','My favorite place is the living room. We watch TV there together.','我最喜歡客廳，我們會一起在那裡看電視。']]},
+{l:1,t:'天氣和季節',d:'今天的天氣、喜歡的季節、出門穿什麼',q:[
+['How is the weather today?','今天天氣怎麼樣？','It is …','It is sunny and hot today. I want to go swimming.','今天晴朗又炎熱，我想去游泳。'],
+['Which season do you like best, and why?','你最喜歡哪個季節？為什麼？','I like … best because …','I like fall best because it is cool and dry.','我最喜歡秋天，因為涼爽又乾燥。'],
+['What do you do on a rainy day?','下雨天你會做什麼？','On a rainy day, I …','On a rainy day, I stay at home and read books.','下雨天我會待在家看書。'],
+['What do you wear when it is cold?','天氣冷的時候你穿什麼？','I wear …','I wear a big coat and a hat. I drink hot soup, too.','我會穿大外套、戴帽子，也會喝熱湯。'],
+['Was it hot yesterday? What did you do?','昨天很熱嗎？你做了什麼？','Yes, it was … I …','Yes, it was very hot. I stayed at home and ate ice cream.','很熱，我待在家吃冰淇淋。']]},
+{l:2,t:'健康和看醫生',d:'身體不舒服、睡眠、飲食',q:[
+['What do you do when you catch a cold?','你感冒時會怎麼做？','When I catch a cold, I …','When I catch a cold, I drink a lot of warm water and go to bed early.','我感冒時會多喝溫水、早點睡。'],
+['How many hours do you sleep every night? Is it enough?','你每晚睡幾個小時？夠嗎？','I sleep … hours. …','I sleep about six hours. It is not enough, so I often feel tired in the morning.','我大約睡六小時，不太夠，所以早上常常覺得累。'],
+['When was the last time you saw a doctor? What happened?','你上次看醫生是什麼時候？發生了什麼事？','I saw a doctor … because …','I saw a doctor last month because I had a stomachache. He gave me some medicine.','我上個月因為肚子痛去看醫生，醫生開了一些藥給我。'],
+['What do you do to stay healthy?','你怎麼保持健康？','To stay healthy, I …','To stay healthy, I walk to work and eat more vegetables than meat.','為了保持健康，我走路上班，菜吃得比肉多。'],
+['A friend feels sick at work. What would you say to them?','朋友上班時不舒服，你會對他說什麼？','You should …','You should go home and get some rest. Do you want me to call a taxi for you?','你應該回家休息，要我幫你叫計程車嗎？']]},
+{l:2,t:'交通和問路',d:'怎麼走、搭什麼車、遲到了',q:[
+['Excuse me, how do I get to the train station?','不好意思，請問火車站怎麼走？','Go straight and …','Go straight and turn left at the bank. The station is next to the post office.','直走，在銀行左轉，車站在郵局旁邊。'],
+['How long does it take to get to your office or school?','你到公司或學校要多久？','It takes …','It takes about forty minutes by train. If I miss the train, it takes an hour.','搭火車大約四十分鐘，錯過那班車就要一小時。'],
+['Have you ever gotten lost? What did you do?','你迷路過嗎？你怎麼做？','Yes. I got lost … so I …','Yes. I got lost in Tokyo, so I asked a police officer for help.','有，我在東京迷路，所以請警察幫忙。'],
+['Do you prefer buses or trains? Why?','你比較喜歡公車還是火車？為什麼？','I prefer … because …','I prefer trains because they are usually on time and I can read on the way.','我比較喜歡火車，因為通常很準時，路上還可以看書。'],
+['You are going to be late for dinner. What would you say to your friend?','你吃晚餐會遲到，你會對朋友說什麼？',"I'm sorry, but …","I'm sorry, but I'm stuck in traffic. I will be there in twenty minutes.",'對不起，我塞在路上，二十分鐘後到。']]},
+{l:2,t:'節日和慶祝',d:'過年、生日、送禮物',q:[
+['What is your favorite holiday, and why?','你最喜歡哪個節日？為什麼？','My favorite holiday is … because …','My favorite holiday is Lunar New Year because my whole family gets together.','我最喜歡農曆新年，因為全家人會聚在一起。'],
+['How do people in your country celebrate the New Year?','你們國家的人怎麼慶祝新年？','People usually …','People usually clean the house, eat a big dinner, and give red envelopes to children.','大家通常會打掃家裡、吃豐盛的晚餐，還會給小孩紅包。'],
+['How did you celebrate your last birthday?','你上次生日是怎麼過的？','I celebrated my birthday …','I celebrated my birthday with a few friends. We had hot pot and sang all night.','我和幾個朋友一起過生日，我們吃火鍋，還唱了整晚的歌。'],
+['What is the best gift you have ever received?','你收過最棒的禮物是什麼？','The best gift was …','The best gift was a bicycle from my grandfather. I rode it to school for five years.','最棒的禮物是爺爺送的腳踏車，我騎它上學騎了五年。'],
+['Do you like big parties or small ones?','你喜歡大型派對，還是小型聚會？','I like … because …','I like small parties because I can talk to everyone and really listen to them.','我喜歡小型聚會，因為可以和每個人聊天，好好聽他們說話。']]},
+{l:2,t:'介紹台灣',d:'美食、景點、習慣，和外國朋友聊天常用',q:[
+['I am visiting Taiwan for the first time. Where should I go?','我第一次來台灣，應該去哪裡？','You should visit …','You should visit Taroko in Hualien. The mountains are beautiful, but check the road news first.','你應該去花蓮的太魯閣，山很漂亮，不過先查一下道路的消息。'],
+['What food should I try at a night market?','在夜市我應該吃什麼？','You should try … It is …','You should try the oyster omelet. It is soft inside and has a sweet sauce on top.','你應該吃蚵仔煎，裡面軟軟的，上面有甜甜的醬。'],
+['What is bubble tea?','珍珠奶茶是什麼？','It is … made with …','It is a cold drink made with tea, milk, and small soft balls. You can choose how sweet it is.','那是用茶、牛奶和軟軟的小圓球做成的冷飲，可以選甜度。'],
+['What is the weather like in Taiwan in summer?','台灣夏天的天氣怎麼樣？','In summer, it is …','In summer, it is hot and wet, and we sometimes have typhoons. Bring an umbrella and light clothes.','夏天又熱又潮濕，有時會有颱風，記得帶雨傘和薄衣服。'],
+['What should I do when I visit a family in Taiwan?','去台灣人家裡作客要注意什麼？','Please …','Please take off your shoes at the door. It is also nice to bring some fruit or cookies.','請在門口脫鞋，帶點水果或餅乾也很有禮貌。']]},
+{l:3,t:'人際關係',d:'朋友、溝通、道歉',q:[
+['What makes someone a good friend?','怎樣才算是好朋友？','A good friend is someone who …','A good friend is someone who tells you the truth, even when you do not want to hear it.','好朋友是會對你說實話的人，即使你不想聽。'],
+['How do you usually make new friends?','你通常怎麼認識新朋友？','I usually meet people …','I usually meet people through activities. For example, I made two close friends in a cooking class.','我通常透過活動認識人，例如我在烹飪課交到兩個好朋友。'],
+['Tell me about a time when you had to apologize to someone.','說說一次你必須向人道歉的經驗。','I once had to apologize because …',"I once had to apologize because I forgot my best friend's birthday. I took her out for dinner the next day.",'我有一次忘了好友的生日，必須道歉，隔天我請她吃晚餐。'],
+['Is it easier to talk about problems face to face or by message?','當面談問題比較容易，還是傳訊息比較容易？','I find it easier to … because …','I find it easier to talk face to face because a short message can sound colder than you mean it to.','我覺得當面談比較容易，因為簡短的訊息聽起來可能比你的本意冷淡。'],
+['What would you do if two of your friends were not speaking to each other?','如果你的兩個朋友互相不說話，你會怎麼做？','If that happened, I would …','If that happened, I would listen to both of them, but I would not choose a side.','如果發生這種事，我會聽兩邊怎麼說，但不會選邊站。']]},
+{l:3,t:'金錢與消費',d:'存錢、買東西的習慣、值不值得',q:[
+['Are you better at saving money or spending it?','你比較會存錢，還是比較會花錢？',"I'm better at … because …","I'm better at saving because I move some money to another account on payday.",'我比較會存錢，因為發薪日我會先把一些錢轉到另一個帳戶。'],
+['Tell me about something you bought but rarely use.','說說一樣你買了卻很少用的東西。','I bought … but …','I bought an expensive juice machine, but I rarely use it because it takes too long to clean.','我買了一台很貴的果汁機，但很少用，因為清洗太花時間。'],
+['Would you rather spend money on things or on experiences?','你寧願把錢花在東西上，還是花在體驗上？',"I'd rather spend money on …","I'd rather spend money on experiences. I still talk about a trip I took ten years ago.",'我寧願花在體驗上，十年前的一趟旅行我到現在還會提起。'],
+['Should children learn how to manage money at school?','學校應該教小孩理財嗎？','I think they should, because …','I think they should, because many young people sign up for credit cards without understanding the cost.','我認為應該，因為很多年輕人不了解成本就辦了信用卡。'],
+['What would you do if you won a large prize tomorrow?','如果明天中了大獎，你會怎麼做？','If I won …, I would …','If I won a large prize, I would pay off my loan first and then take my parents on a trip.','如果中了大獎，我會先還清貸款，再帶爸媽去旅行。']]},
+{l:3,t:'環境與社區',d:'回收、鄰里、動物',q:[
+['What do you do in your daily life to protect the environment?','你平常會做什麼來保護環境？','I try to …','I try to bring my own cup and bag. I also turn off the lights when I leave a room.','我盡量自備杯子和袋子，離開房間時也會關燈。'],
+['What problem in your neighborhood would you like to fix?','你想解決社區裡的什麼問題？','I would like to fix … because …','I would like to fix the parking problem because people often leave scooters on the sidewalk.','我想解決停車問題，因為常有人把機車停在人行道上。'],
+['Should stores stop giving customers plastic bags?','商店應該停止提供塑膠袋嗎？','In my view, …','In my view, they should. If bags are not free, people quickly learn to bring their own.','我認為應該。如果袋子不是免費的，大家很快就會習慣自己帶。'],
+['How well do you know your neighbors?','你和鄰居熟嗎？',"I know … but I don't …","I know a few of them well, but I don't even know the names of the people upstairs.",'有幾位我很熟，但樓上的人我連名字都不知道。'],
+['Is it fair to keep a large dog in a small apartment?','在小公寓裡養大型狗，對狗公平嗎？','It can be fair if …','It can be fair if the owner takes the dog out several times a day. Otherwise, it is unkind.','如果主人每天帶狗出門好幾次，就算公平，不然就不太好。']]},
+{l:3,t:'閱讀與媒體',d:'新聞、書、社群、影集',q:[
+['Where do you usually get your news?','你通常從哪裡看新聞？','I usually get my news from …','I usually get my news from two websites, and I listen to the radio while I cook.','我通常看兩個網站的新聞，煮飯時也會聽廣播。'],
+['Tell me about a book or a show that you would recommend.','介紹一本你推薦的書或影集。','I would recommend … It is about …','I would recommend a show about a small bookstore. It is slow, but the characters feel like real people.','我推薦一部講小書店的影集，步調很慢，但角色很像真實的人。'],
+['How can you tell if a story online is not true?','你怎麼看出網路上的消息不是真的？','I check whether …','I check whether other websites report the same story. I also look at the date, because old news often comes back.','我會查其他網站有沒有報導同一件事，也會看日期，因為舊聞常常又被拿出來傳。'],
+['Would you let a ten-year-old use social media?','你會讓十歲的小孩用社群媒體嗎？','I would not, because …','I would not, because children that age cannot always tell when a stranger is lying to them.','不會，因為那個年紀的孩子不一定看得出陌生人在說謊。'],
+['Do you prefer reading paper books or books on a screen?','你喜歡看紙本書，還是在螢幕上看書？','I prefer … Although …','I prefer paper books. Although they are heavier, I remember more when I can turn the pages.','我比較喜歡紙本書。雖然比較重，但能翻頁時我記得比較多。']]},
+{l:4,t:'求職面試',d:'自我介紹、優缺點、離職原因',q:[
+['Could you briefly introduce yourself?','可以簡短介紹一下自己嗎？','I have … years of experience in …','I have five years of experience in customer service. For the past two years, I have trained new staff as well.','我有五年客服經驗，過去兩年也負責訓練新人。'],
+['What is your greatest strength, and how has it helped you at work?','你最大的優點是什麼？對工作有什麼幫助？','My greatest strength is … For example, …','My greatest strength is planning ahead. For example, I have never missed a deadline in my current job.','我最大的優點是會提早規劃，例如我在目前的工作從來沒有錯過期限。'],
+['What is one weakness you are working on?','你正在改善哪一個缺點？','I used to … Now I …','I used to take on too much by myself. Now I ask for help early and share the work with my team.','我以前習慣自己扛太多事，現在會提早求助，和團隊分工。'],
+['Why are you leaving your current job?','你為什麼要離開現在的工作？','I have learned a lot … but …','I have learned a lot in my current role, but I am ready for a position with more responsibility.','我在目前的職位學到很多，但我已經準備好承擔更多責任。'],
+['Do you have any questions for us?','你有問題想問我們嗎？','Yes. Could you tell me …?','Yes. Could you tell me how you measure success in this role during the first six months?','有，可以請你們說明前六個月怎麼評估這個職位的表現嗎？']]},
+{l:4,t:'電話與約時間',d:'改期、留言、確認細節',q:[
+['Ms. Lin is not available at the moment. Would you like to leave a message?','林小姐現在不方便接電話，您要留言嗎？','Yes, please. Could you tell her that …?','Yes, please. Could you tell her that the samples arrived this morning and ask her to call me back?','好，麻煩您。可以轉告她樣品今天早上到了，並請她回電給我嗎？'],
+['When would be a good time for us to meet next week?','下週什麼時候方便見面？','I am available on …','I am available on Tuesday afternoon or any time on Thursday. Would either of those work for you?','我星期二下午有空，星期四整天都可以，這兩個時間您方便嗎？'],
+['Something came up. Can we move our meeting to another day?','我臨時有事，會議可以改天嗎？','No problem. How about …?','No problem. How about Wednesday at ten? I will send you an updated invitation in a few minutes.','沒問題，星期三十點好嗎？我幾分鐘後會寄出更新的邀請。'],
+['I am afraid the line is bad. Could you say that again?','線路不太清楚，可以再說一次嗎？','Of course. I said that …','Of course. I said that the contract is ready and that we need your signature by Friday.','當然。我說合約準備好了，我們需要您在星期五前簽名。'],
+['Could you confirm the details of the training session for me?','可以幫我確認訓練課程的細節嗎？','The session will be held …','The session will be held on May 6 from nine to noon in Room 302. Lunch is included.','課程在五月六日九點到中午，地點是 302 室，含午餐。']]},
+{l:4,t:'出差與接待',d:'飯店、接機、招待外賓',q:[
+['How often do you travel for work, and what do you like about it?','你多久出差一次？喜歡出差的哪一點？','I travel for work …','I travel for work about four times a year. I like meeting clients in person because it builds trust.','我一年大約出差四次，喜歡和客戶當面見面，因為能建立信任。'],
+['I have a reservation, but the hotel cannot find it. What should I say?','我有訂房，但飯店查不到，我該怎麼說？','You could …','You could show your confirmation email and ask politely if they have a similar room at the same price.','你可以出示確認信，客氣地問他們有沒有價格相同的類似房型。'],
+['A client is visiting your city for one evening. What would you plan?','客戶會在你的城市待一個晚上，你會怎麼安排？','I would take them to …','I would take them to a quiet local restaurant and ask beforehand about any food they cannot eat.','我會帶他們去一家安靜的在地餐廳，並事先問有沒有不能吃的食物。'],
+['What do you do to prepare for an important business trip?','重要出差前你會做哪些準備？','Before I leave, I …','Before I leave, I confirm every meeting, print the key documents, and save the local contact numbers.','出發前我會確認每個會議、印出重要文件，並存好當地的聯絡電話。'],
+['Welcome to our office. Is this your first time here?','歡迎來我們公司，這是您第一次來嗎？','Yes, it is. Thank you for …','Yes, it is. Thank you for arranging the car. I am looking forward to seeing the factory tomorrow.','是的，謝謝您安排車子，我很期待明天參觀工廠。']]},
+{l:4,t:'報告進度與數字',d:'業績、延遲、說明原因',q:[
+['How did sales perform last quarter?','上一季的銷售表現如何？','Sales rose by … because …','Sales rose by eight percent, mainly because we opened two new stores in the south.','銷售成長百分之八，主要是因為我們在南部開了兩家新店。'],
+['Is the project still on schedule?','專案還照進度進行嗎？','We are … behind schedule because …','We are about a week behind schedule because the testing took longer than we expected.','我們大約落後一週，因為測試花的時間比預期長。'],
+['What is the biggest risk right now, and how are you managing it?','目前最大的風險是什麼？你們怎麼管理？','The biggest risk is … To reduce it, …','The biggest risk is the rising cost of materials. To reduce it, we have signed a one-year price agreement.','最大的風險是材料成本上漲，為了降低風險，我們簽了一年的價格協議。'],
+['Can you explain why expenses went up this month?','可以說明這個月費用為什麼增加嗎？','Expenses went up because …','Expenses went up because we hired temporary staff for the trade show. They should return to normal in June.','費用增加是因為我們為展覽請了臨時人員，六月應該會恢復正常。'],
+['What do you need from us to finish on time?','你需要我們提供什麼，才能準時完成？','To finish on time, we need …','To finish on time, we need your final approval by Monday and one more engineer for two weeks.','要準時完成，我們需要您在星期一前核准，並增加一位工程師支援兩週。']]},
+{l:5,t:'校園情境',d:'選課、宿舍、讀書方式，形式接近托福口說',q:[
+['Some students study best in groups, while others study best alone. Which do you prefer, and why?','有些學生適合一起讀書，有些適合獨自讀。你偏好哪一種？為什麼？','I prefer … mainly because …','I prefer studying alone at first, mainly because I need time to find out what I do not understand before I discuss it.','我偏好一開始先自己讀，主要是因為討論之前，我需要時間弄清楚自己哪裡不懂。'],
+['Your university plans to replace printed textbooks with digital ones. Do you support the plan?','你的大學打算用電子教科書取代紙本，你支持嗎？','I support the plan, although …','I support the plan, although the university should lend devices to students who cannot afford to buy their own.','我支持，不過學校應該借設備給負擔不起的學生。'],
+['Should attendance count toward the final grade in college courses?','大學課程應該把出席算進學期成績嗎？','I do not think … since …','I do not think it should, since a grade ought to reflect what students have learned rather than where they sat.','我認為不應該，因為成績應該反映學生學到什麼，而不是他們坐在哪裡。'],
+['Is it better for first-year students to live on campus or off campus?','大一新生住校比較好，還是住校外比較好？','Living on campus is better because …','Living on campus is better because new students make friends quickly and can walk to the library at night.','住校比較好，因為新生能很快交到朋友，晚上也能走路去圖書館。'],
+['What advice would you give a friend who is falling behind in class?','朋友課業跟不上，你會給什麼建議？','I would advise them to …','I would advise them to see the professor during office hours and to drop one activity until the exams are over.','我會建議他在教授的諮詢時間去請教，並先暫停一項活動，直到考試結束。']]},
+{l:5,t:'科學與健康',d:'研究、醫療、生活習慣',q:[
+['Should governments spend money on exploring space when there are problems on Earth?','地球上還有許多問題，政府應該花錢探索太空嗎？','I would argue that … because …','I would argue that they should, because research for space missions has led to tools that hospitals use every day.','我認為應該，因為太空任務的研究帶來了醫院每天都在用的工具。'],
+['Why do many people find it difficult to keep healthy habits?','為什麼許多人很難維持健康的習慣？','One reason is that …','One reason is that the benefits appear slowly, whereas the cost in time and effort is felt immediately.','原因之一是好處出現得很慢，但花掉的時間和力氣馬上就感覺得到。'],
+['Do you think sugary drinks should be taxed?','你認為含糖飲料應該課稅嗎？','I am in favor of … provided that …','I am in favor of a small tax, provided that the money is spent on health education and sports facilities.','我贊成課少量的稅，前提是這筆錢用在健康教育和運動設施上。'],
+['Explain why sleep is important for learning.','請說明為什麼睡眠對學習很重要。','Sleep matters because …','Sleep matters because the brain stores new information at night. Students who stay up late often forget what they studied.','睡眠很重要，因為大腦會在夜間儲存新的資訊，熬夜的學生常常忘記讀過的內容。'],
+['Should people be allowed to choose the features of their children before birth?','人們應該可以在孩子出生前選擇孩子的特徵嗎？','This raises the question of whether …','This raises the question of whether it is fair. I would allow it only to prevent serious diseases, not to change appearance.','這牽涉到公不公平的問題。我只會允許用來預防重大疾病，而不是改變外表。']]},
+{l:5,t:'工作與經濟',d:'自動化、工時、創業',q:[
+['Would a four-day work week benefit the economy?','一週工作四天對經濟有好處嗎？','It could benefit … as long as …','It could benefit many industries as long as output stays the same, although hospitals would need more staff.','只要產出不變，對許多產業可能有好處，不過醫院會需要更多人力。'],
+['What should society do for workers whose jobs are replaced by machines?','社會應該為工作被機器取代的人做些什麼？','Society should … so that …','Society should pay for retraining so that workers can move into growing fields instead of simply losing their income.','社會應該負擔再培訓的費用，讓工作者能轉往成長中的領域，而不是只能失去收入。'],
+['Is it wiser to start a business when you are young or after gaining experience?','年輕時創業比較明智，還是累積經驗後再創業？','It is generally wiser to …','It is generally wiser to gain experience first, because knowing an industry well helps you avoid expensive mistakes.','一般來說先累積經驗比較明智，因為熟悉一個產業能幫你避開代價高昂的錯誤。'],
+['Do large international companies help or harm local businesses?','大型跨國企業對在地商家是幫助還是傷害？','They can do both. …','They can do both. They create jobs and raise standards, yet small shops often cannot compete with their prices.','兩者都有可能。他們創造就業、提高標準，但小商店往往無法和他們的價格競爭。'],
+['To what extent does money make people happy?','金錢能讓人快樂到什麼程度？','Money increases happiness until …','Money increases happiness until basic needs are met. Beyond that point, time and relationships seem to matter more.','在基本需求滿足之前，金錢能增加快樂；過了那個點，時間和人際關係似乎更重要。']]},
+{l:5,t:'文化與傳播',d:'語言、傳統、藝術、媒體影響',q:[
+['Is it a problem when small languages disappear?','小語種消失是問題嗎？','I believe it is, because …','I believe it is, because a language carries stories and knowledge that cannot always be translated into another one.','我認為是，因為語言承載的故事和知識不一定都能翻譯成另一種語言。'],
+['Should museums be free even if they lose money?','博物館就算虧損也應該免費嗎？','Ideally, … In practice, …','Ideally, they should be free for everyone. In practice, free entry on certain days is a reasonable compromise.','理想上應該對所有人免費；實務上，特定日子免費入場是合理的折衷。'],
+['How does advertising influence what people believe they need?','廣告如何影響人們認為自己需要什麼？','Advertising often suggests that …','Advertising often suggests that a product will solve an emotional problem, so people buy a feeling rather than an object.','廣告常暗示產品能解決情感上的問題，所以人們買的是感覺，而不是物品。'],
+['Describe a tradition in your culture and explain why it has survived.','描述你文化中的一項傳統，並說明它為什麼能保存下來。','One tradition that has survived is …','One tradition that has survived is the family dinner on New Year’s Eve. It has lasted because it requires nothing but time together.','保存下來的傳統之一是除夕的團圓飯，它能延續是因為只需要大家聚在一起的時間。'],
+['Do films and television shows have a duty to teach people something?','電影和電視節目有責任教導觀眾嗎？','I do not think … Nevertheless, …','I do not think they have such a duty. Nevertheless, writers should be careful when millions of people trust what they see.','我不認為有這樣的責任。然而，當數百萬人相信自己看到的內容時，編劇應該謹慎。']]}
 ];
 
 /* 對話救場句。c 每組是 [句子的主要部分, 中文, 例句（{ } 是要填的字）, 例句中文, 三個錯誤選項, 用在什麼時候] */
