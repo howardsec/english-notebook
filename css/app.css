@@ -145,7 +145,7 @@ table{border-collapse:collapse;width:100%}
 .ex p{margin:0}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:9px 0}
 .tiles.out{border-bottom:1.5px solid var(--red);margin-bottom:14px}
-.tile{font-family:var(--en);font-size:calc(19px*var(--z));border:1.5px solid var(--ink);background:var(--card);border-radius:6px;padding:5px 13px;min-height:44px}
+.tile{min-width:44px;font-family:var(--en);font-size:calc(19px*var(--z));border:1.5px solid var(--ink);background:var(--card);border-radius:6px;padding:5px 13px;min-height:44px}
 .tile:hover{background:var(--mark)}
 textarea,input[type=text],input[type=search],select{border:1.5px solid var(--ink);border-radius:7px;padding:10px 13px;background:var(--card);width:100%}
 select{width:auto;max-width:100%}

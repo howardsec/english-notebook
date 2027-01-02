@@ -28,7 +28,7 @@ const Resume=(()=>{const K='english-notebook-resume',DAYS=7;
     keep({title,home,kind,key,items,i,first,right,wrong}){if(!items.every(x=>x.ref))return;
       put('s',{title,home,kind,key,i:Math.min(i,items.length),f:first,r:right,w:wrong.map(x=>items.indexOf(x)).filter(x=>x>=0),q:items.map(x=>x.retry?['r',...x.ref]:x.ref)})},
     start(k){const o=get()[k];if(!o){drop(k);toast('這份練習已經無法接續');return route()}
-      if(k==='m')return runMock(o);if(k==='t')return runToefl({q:o.q,k:o.k,a:o.a,left:o.left,on:o.on});
+      if(k==='m')return runMock(o);if(k==='t')return runToefl({q:o.q,k:o.k,a:o.a,left:o.left,on:o.on,...(o.m?{m:{...o.m}}:{})});
       const items=[];let bad=false;for(const r of o.q){let x=null;try{x=r[0]==='r'?build(items,r.slice(1)):build(items,r)}catch(e){}if(!x){bad=true;break}items.push(r[0]==='r'?{...x,retry:true}:x)}
       if(bad){drop(k);toast('這份練習的內容已經更新，無法接續');return route()}
       session({title:o.title,home:o.home,kind:o.kind,key:typeof o.key==='string'?o.key:undefined,items,at:o})},

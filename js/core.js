@@ -55,13 +55,13 @@ function cleanProgress(o){
   const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
   if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if(['auto','light','dark'].includes(s.theme))r.set.theme=s.theme;if([1,2,3].includes(s.size))r.set.size=s.size;if(s.accent==='mix'||Object.hasOwn(ACC,s.accent))r.set.accent=s.accent;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
   each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
-  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRACSTVW]\d{1,4}|v[1-5]-\d{1,3})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
+  each(o.done,6000,(k,v)=>{if(/^(mock|_|[a-zLRACSTVW]\d{1,4}|v[1-5]-\d{1,3})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
   const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,120,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  if(Array.isArray(o.toefl))for(const m of o.toefl.slice(-200)){if(!obj(m)||!int(m.t,0,1e14))continue;const x={t:m.t};for(const k of 'rlws')if(int(m[k],0,100))x[k]=m[k];if(Object.keys(x).length>1)r.toefl.push(x)}
-  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjnquLRST]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  if(Array.isArray(o.toefl))for(const m of o.toefl.slice(-200)){if(!obj(m)||!int(m.t,0,1e14))continue;const x={t:m.t};for(const k of 'rlws')if(int(m[k],0,100))x[k]=m[k];if(Object.keys(x).length<2)continue;for(const k of 'RL')if(int(m[k],1,2)&&k.toLowerCase() in x)x[k]=m[k];r.toefl.push(x)}
+  each(o.wrong,6000,(k,v)=>{if(/^([glrckhsixbefjnquLRST]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
   each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-zLRST])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
   if(Array.isArray(o.sent))for(const x of o.sent.slice(0,SMAX)){if(!Array.isArray(x)||x.length!==7||typeof x[0]!=='string'||!SENT.test(x[0])||typeof x[1]!=='string'||!x[1].trim()||!/^[zf]$/.test(x[2])||!int(x[3],1,7)||!int(x[4],0,D)||!int(x[5],0,N)||!int(x[6],0,N)||r.sent.some(y=>y[0]===x[0]))continue;r.sent.push([x[0],oneLine(x[1],300),...x.slice(2)])}
@@ -132,7 +132,7 @@ STRESS.forEach((g,i)=>{g.q=g.c.map(([w,k,z,n,ex],j)=>{const s=w.split('-'),f=m=>
 /* 詞性變化：每組考兩題，偶數考例句一、奇數考例句二。[挖空的例句, 選項, 解說, 例句中文, 單字, 詞性和中文, [], 整組的字] */
 FAMILY.forEach((g,i)=>{g.q=g.c.flatMap(([f,...r],j)=>{const F=f.split('|').map(x=>x.match(/^(\S+) (\S+) (.+)$/).slice(1));return [0,1].map(k=>{const [s,sz,w]=r.slice(3*k,3*k+3),a=s.match(/\{(.+?)\}/)[1],m=F.find(x=>x[0]===a),q=[s.replace(/\{.+?\}/,'___'),[a,...F.filter(x=>x!==m).map(x=>x[0])],w,sz,a,m[1]+' '+m[2],[],F];regQ(`q${i}.${2*j+k}`,q,{t:'q',i,n:g.t,h:'#/family/'+i});return q})})});
 /* 句子改寫：[原句, [參考答案], 解說, 中文, 要求, 開頭, 可以接受的完整句子] */
-REWRITE.forEach((g,i)=>{g.q=g.c.map(([a,z,d,st,ans,n],j)=>{const end=/^(Are|Do|Does|Did|Was|Would)\b/.test(st)?'?':'.',ok=ans.split('|').map(x=>st+' '+x+end),q=[a,[ok[0]],n||g.r,z,d,st,ok];regQ(`u${i}.${j}`,q,{t:'u',i,n:g.t,h:'#/write/change/'+i});return q})});
+REWRITE.forEach((g,i)=>{g.q=g.c.map(([a,z,d,st,ans,n],j)=>{const end=/^(Are|Do|Does|Did|Was|Would|Could|How)\b/.test(st)?'?':'.',ok=ans.split('|').map(x=>st+' '+x+end),q=[a,[ok[0]],n||g.r,z,d,st,ok];regQ(`u${i}.${j}`,q,{t:'u',i,n:g.t,h:'#/write/change/'+i});return q})});
 /* 學術講座的代號是大寫 L，和聽力對話的 l 分開 */
 LECTURES.forEach((g,i)=>g.q.forEach((q,j)=>regQ(`L${i}.${j}`,q,{t:'L',i,n:g.z,h:'#/listen/lecture/'+i})));
 /* 弱點分析：每個文法重點和題型只留最近 20 次的對錯（1 對、0 錯），進步後數字才會跟著變 */

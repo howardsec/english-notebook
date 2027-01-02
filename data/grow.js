@@ -183,7 +183,129 @@ q:[["What was the main idea of Mei's proposal?",['Be open about mistakes','Spend
 ["Back at the office, Mr. Huang called everyone together. He apologized in front of the whole company and announced that the merger talks were over.",'回到公司，黃先生把大家找來，在全公司面前道歉，並宣布合併談判結束了。'],
 ["From then on, two people had to check every file before it was sent. Somebody put up a sign above the shared computer: \"Read it again. Yes, you.\"",'從那時起，每個檔案寄出前都要兩個人檢查。有人在共用電腦上方貼了一張標語：「再看一次。對，就是你。」'],
 ["Kevin started a fresh notebook. On the first page he wrote a phrase he had learned the hard way: \"Honesty is not a strategy. But it works like one.\"",'Kevin 開了一本新筆記本，在第一頁寫下這次學到的一句話：「誠實不是策略，效果卻像策略一樣好。」']],
-q:[['What was the condition?',['Kevin must join the team','The price must be lower than before','Mei must lead alone'],'第一段：I want the young man with the notebook on the team.'],['What changed at the company?',['Two people now check every file','The shared computer was taken away','The company merged'],'第三段：two people had to check every file before it was sent.']],g:'I learned that …'}]}];
+q:[['What was the condition?',['Kevin must join the team','The price must be lower than before','Mei must lead alone'],'第一段：I want the young man with the notebook on the team.'],['What changed at the company?',['Two people now check every file','The shared computer was taken away','The company merged'],'第三段：two people had to check every file before it was sent.']],g:'I learned that …'}]},
+{l:2,t:'The Missing Recipe',z:'消失的食譜',d:'Nina 想重開爺爺的麵攤，但是最重要的一頁食譜不見了。',e:[
+{t:'The Closed Stall',p:[
+["Nina's grandfather sold noodles at the night market for forty years. People came from other cities to eat there.",'Nina 的爺爺在夜市賣麵賣了四十年，有人從別的城市專程來吃。'],
+["Last winter he became sick, and the stall closed. Since then, the lights above it have been off.",'去年冬天他生病了，麵攤就關了。從那時起，上面的燈一直沒有亮過。'],
+["One evening in May, Nina walked past the stall with her cousin Jay. A man was putting a sign on it. The sign said, \"For Rent.\"",'五月的一個晚上，Nina 和表哥 Jay 走過麵攤，有個男人正在上面掛牌子，寫著「出租」。'],
+["\"Please wait!\" Nina shouted. \"We're going to open it again!\" Jay looked at her in surprise. \"We are?\" he said.",'「請等一下！」Nina 大喊，「我們要重新開張！」Jay 驚訝地看著她：「我們要嗎？」']],
+q:[['Why did the stall close?',['The grandfather got sick','Nobody came to eat there','The night market moved'],'第二段：Last winter he became sick, and the stall closed.'],['What does Nina want to do?',['Open the stall again','Rent a house','Sell the sign'],"第四段：We're going to open it again!"]],g:'I think the man will say …'},
+{t:'Thirty Days',p:[
+["The man was Mr. Wu, the manager of the market. He had known Nina's family for a long time.",'那個男人是夜市的管理人吳先生，他認識 Nina 一家很久了。'],
+["\"I like your grandfather,\" he said, \"but the market can't keep an empty stall. I can give you thirty days.\"",'「我很喜歡你爺爺，」他說，「但是夜市不能一直留著空攤位。我可以給你們三十天。」'],
+["Nina and Jay ran home and opened the kitchen drawer. Grandfather's old recipe book was still there.",'Nina 和 Jay 跑回家，打開廚房的抽屜，爺爺的舊食譜還在裡面。'],
+["They turned the pages quickly. Page eight, page nine, page ten ... and then page thirteen. Somebody had cut two pages out.",'他們很快地翻頁。第八頁、第九頁、第十頁……接著就是第十三頁。有人剪掉了兩頁。']],
+q:[['How long do they have?',['Thirty days','Forty days','One winter'],'第二段：I can give you thirty days.'],['What is wrong with the recipe book?',['Some pages are missing','It is too old to read','It belongs to somebody else'],'第四段：Somebody had cut two pages out.']],g:'I think the missing pages are about …'},
+{t:'What Grandfather Remembers',p:[
+["The next morning they visited Grandfather at the hospital. He was thin, but his eyes were bright.",'隔天早上，他們去醫院看爺爺。他變瘦了，但眼睛還是很亮。'],
+["\"Grandpa, who cut the pages out of your book?\" Nina asked. He was quiet for a moment.",'「爺爺，誰把你書上的那兩頁剪掉了？」Nina 問。他沉默了一會兒。'],
+["\"I did,\" he said. \"That was the soup. I gave it to somebody who needed it more than I did.\"",'「是我剪的。」他說，「那是湯的作法。我把它給了一個比我更需要的人。」'],
+["\"Who?\" asked Jay. But Grandfather had already closed his eyes. He whispered only one word before he fell asleep: \"Harbor.\"",'「是誰？」Jay 問。但是爺爺已經閉上眼睛，睡著之前只輕輕說了一個詞：「港口。」']],
+q:[['What was on the missing pages?',['How to make the soup','A map of the harbor','A letter to Nina'],'第三段：That was the soup.'],['Who cut the pages out?',['Grandfather himself','A hospital nurse','Jay'],'第三段：爺爺說 I did.']],g:'I think Nina and Jay will go to …'},
+{t:'The Harbor',p:[
+["On Saturday they took a bus to the harbor. It was smaller than they had expected. There were fishing boats, cats, and five little restaurants.",'星期六，他們搭公車到港口。那裡比他們想的還小，有漁船、貓，還有五間小餐館。'],
+["They ordered soup in every one. The first was too salty. The second was cold. The third and the fourth were good, but not the same.",'他們在每一間都點了湯。第一間太鹹，第二間是冷的，第三和第四間好喝，但味道不一樣。'],
+["Jay put his hand on his stomach. \"I can't drink any more soup,\" he said. \"Just one more,\" said Nina.",'Jay 摸著肚子說：「我再也喝不下湯了。」「再一碗就好。」Nina 說。'],
+["The fifth restaurant had no name. Nina tried the soup and put down her spoon. She was six years old again, sitting next to Grandfather.",'第五間餐館沒有名字。Nina 喝了一口湯，放下湯匙。她彷彿又回到六歲，坐在爺爺旁邊。']],
+q:[['How many restaurants did they visit?',['Five','Three','Four'],'第一段有 five little restaurants，他們每一間都去了。'],['How did Nina know the fifth soup was right?',['It tasted like her childhood','The cook told her about it at once','It was the cheapest one'],'第四段：She was six years old again.']],g:'I think the cook is …'},
+{t:'The Cook',p:[
+["\"Who made this?\" Nina asked. A tall woman came out of the kitchen and dried her hands. \"I did. Is something wrong?\"",'「這是誰煮的？」Nina 問。一位高個子的女人從廚房走出來，把手擦乾。「是我，有什麼問題嗎？」'],
+["Nina told her about the stall and the missing pages. The woman sat down slowly. Her name was Mei-Hua.",'Nina 告訴她麵攤和少了兩頁的事。那個女人慢慢坐下來，她叫美華。'],
+["\"Twenty years ago I lost my husband at sea,\" she said. \"I had two babies and no job. Your grandfather came here to buy fish every week.\"",'「二十年前，我先生在海上過世了。」她說，「我有兩個寶寶，沒有工作。你爺爺每個星期都來這裡買魚。」'],
+["\"One day he gave me two pieces of paper. He said, 'Cook this, and you will never be hungry.' He was right.\"",'「有一天，他給了我兩張紙。他說：『煮這個，你就不會挨餓。』他說對了。」']],
+q:[["Why did Grandfather give Mei-Hua the recipe?",['She needed a way to make money','She paid him a lot for it','She was a famous cook in the city'],'第三段：她失去丈夫，有兩個寶寶，沒有工作。'],['Why did Grandfather visit the harbor?',['To buy fish','To see his doctor','To sell his boat'],'第三段：Your grandfather came here to buy fish every week.']],g:'I think Mei-Hua will …'},
+{t:'One Problem',p:[
+["Mei-Hua opened a tin box and took out the two pages. They were brown and soft, like old leaves.",'美華打開一個鐵盒，拿出那兩張紙。紙已經變黃變軟，像老葉子一樣。'],
+["\"They are yours,\" she said. Nina took a photo of them and gave them back. \"No,\" she said. \"He gave them to you.\"",'「這是你們的。」她說。Nina 拍了照，把紙還給她：「不，這是他送你的。」'],
+["On the bus, Jay read the photo carefully. Bones, ginger, dried fish, rice wine ... Then he stopped.",'在公車上，Jay 仔細看照片。骨頭、薑、魚乾、米酒……然後他停了下來。'],
+["\"Nina, look at the last line. It says, 'Cook for twelve hours. Never leave it alone.' We have school!\"",'「Nina，你看最後一行，上面寫著：『煮十二個小時，不能離開。』我們還要上學！」']],
+q:[['What did Nina do with the old pages?',['She took a photo and returned them','She kept them safely in a tin box','She left them on the bus'],'第二段：Nina took a photo of them and gave them back.'],['What is the problem with the soup?',['It takes a very long time','It needs expensive meat','It is bad for sick people'],'第四段：Cook for twelve hours.']],g:'I think they can solve it by …'},
+{t:'Help from the Market',p:[
+["They asked their parents first. Nina's mother could watch the pot from six to nine in the morning. After that, she had to go to work.",'他們先問了爸媽。Nina 的媽媽早上六點到九點可以顧鍋子，之後她就要去上班。'],
+["Then something surprising happened. The fruit seller said, \"I'm free until noon.\" The old man who fixed shoes said, \"I can sit there after lunch.\"",'接著發生了一件讓人意外的事。賣水果的說：「我中午以前有空。」修鞋的老先生說：「我吃完午餐可以坐在那裡。」'],
+["\"Why are you helping us?\" Jay asked. The fruit seller laughed.",'「你們為什麼要幫我們？」Jay 問。賣水果的笑了。'],
+["\"When it rained, nobody bought my fruit,\" she said. \"On those nights, your grandfather always gave me a free bowl of noodles.\"",'「下雨的時候沒有人買我的水果，」她說，「在那些晚上，你爺爺總是請我吃一碗麵。」']],
+q:[['When could the shoe repairer help?',['After lunch','Before nine','On rainy nights'],'第二段：I can sit there after lunch.'],['Why did the fruit seller want to help?',['Grandfather had been kind to her','She wanted to buy the stall from him','Nina had promised to pay her'],'第四段：下雨的晚上，爺爺總是請她吃麵。']],g:'I think the first pot of soup will be …'},
+{t:'The First Pot',p:[
+["On day twenty-five, the first pot was ready. Everyone stood around it. Nina tasted the soup, and her smile disappeared.",'第二十五天，第一鍋湯煮好了，大家圍在旁邊。Nina 嚐了一口，笑容就消失了。'],
+["\"It's not the same,\" she said. They had followed every step. They had used the same bones and the same fish.",'「味道不一樣。」她說。他們照著每一個步驟做，用了一樣的骨頭、一樣的魚。'],
+["That night she called Mei-Hua. \"Tell me about your water,\" Mei-Hua said. \"Did you use water from the kitchen tap?\"",'那天晚上她打電話給美華。「說說你們用的水。」美華說，「是廚房水龍頭的水嗎？」'],
+["\"Of course,\" said Nina. Mei-Hua laughed softly. \"Ask your grandfather where he went at five every morning.\"",'「當然。」Nina 說。美華輕輕笑了：「去問你爺爺，他每天早上五點都去哪裡。」']],
+q:[['What was wrong with the first pot?',['It tasted different','It was burned','There was not enough'],"第二段：It's not the same."],['What did Mei-Hua ask about?',['The water','The bones','The price'],'第三段：Tell me about your water.']],g:'I think Grandfather went to … every morning.'},
+{t:'Five in the Morning',p:[
+["Grandfather laughed when he heard the question. \"Behind the temple on the hill, there is a spring,\" he said. \"I carried two buckets every day.\"",'爺爺聽到這個問題就笑了。「山坡上的廟後面有一處泉水，」他說，「我每天挑兩桶回來。」'],
+["At five the next morning, Nina and Jay climbed the hill. It was dark and quiet. The water was so cold that it hurt their hands.",'隔天早上五點，Nina 和 Jay 爬上山坡。天還很暗，很安靜，水冰得讓手發痛。'],
+["\"He did this for forty years,\" Jay said. He wasn't complaining now. He picked up the second bucket.",'「他這樣做了四十年。」Jay 說。他不再抱怨了，提起了第二個水桶。'],
+["On day twenty-nine, they made another pot. Nina tasted it, closed her eyes, and passed the spoon to Jay.",'第二十九天，他們又煮了一鍋。Nina 嚐了一口，閉上眼睛，把湯匙遞給 Jay。']],
+q:[['Where did the water come from?',['A spring behind a temple','The harbor','A shop on the hill'],'第一段：Behind the temple on the hill, there is a spring.'],["How had Jay changed?",['He stopped complaining','He wanted to quit','He became afraid of the dark'],"第三段：He wasn't complaining now."]],g:'I think the opening night will be …'},
+{t:'Lights On',p:[
+["On day thirty, the lights above the stall came on. Mr. Wu was the first person in line.",'第三十天，麵攤上面的燈亮了，吳先生排在第一個。'],
+["Mei-Hua came from the harbor with a big box of fish. The fruit seller washed bowls. By eight o'clock, the line was longer than the street.",'美華從港口帶來一大箱魚，賣水果的幫忙洗碗。到了八點，隊伍比整條街還長。'],
+["Then a taxi stopped. Grandfather got out with a walking stick. Everyone became quiet while he tried the soup.",'這時一輛計程車停下來，爺爺拄著拐杖下了車。他試喝湯的時候，大家都安靜下來。'],
+["\"It needs more ginger,\" he said at last. Then he smiled and held out the bowl. \"But I'd like some more, please.\"",'「薑要再多一點。」他終於開口，接著笑了，把碗遞出去：「不過，請再給我一碗。」']],
+q:[['Who was first in line?',['Mr. Wu','Mei-Hua','Grandfather'],'第一段：Mr. Wu was the first person in line.'],['What did Grandfather think of the soup?',['He liked it','He could not drink it','He thought it was too hot'],"第四段：他說薑要多一點，但是又要了一碗。"]],g:'My favorite person in the story is …'}]},
+{l:5,t:'The Quiet Signal',z:'安靜的訊號',d:'研究生 Ines 在海底錄音裡發現一個不該存在的聲音，而指導教授不希望她追查下去。',e:[
+{t:'Station Nine',p:[
+["Ines Duarte had spent eleven weeks at Station Nine, a cluster of metal huts on an island that most maps omitted. Her task was unglamorous: to classify thousands of hours of underwater recordings.",'Ines Duarte 已經在九號站待了十一週。那是一座小島上的幾間鐵皮屋，多數地圖都沒有標示。她的工作並不風光：替數千小時的水下錄音分類。'],
+["Most of what the hydrophones captured was predictable. Ice cracked, ships droned, and whales exchanged their long, descending calls. She had learned to identify each within seconds.",'水下麥克風收到的聲音大多在意料之中：冰層裂開、船隻低鳴、鯨魚交換著悠長而下降的叫聲。她已經能在幾秒內分辨出來。'],
+["On a Tuesday in March, she came across something that fitted none of her categories. It was a faint pulse, repeated at intervals of precisely ninety-one seconds.",'三月的一個星期二，她遇到一種不屬於任何類別的聲音：微弱的脈衝，每隔整整九十一秒重複一次。'],
+["Nothing in nature, she thought, is that punctual. She played the recording again, then checked the date. It had been made in 1998.",'她心想，自然界沒有什麼這麼準時。她又播了一次，然後查看日期。這段錄音是 1998 年錄的。']],
+q:[["What is Ines's job at the station?",['Sorting underwater recordings','Repairing old microphones','Tracking ships on a map'],'第一段：to classify thousands of hours of underwater recordings.'],['Why does the pulse seem unusual to her?',['Its timing is too regular','It is far louder than the ice','It resembles a whale call'],'第三、四段：間隔剛好九十一秒，自然界沒有這麼準時的聲音。']],g:'I suspect the pulse comes from …'},
+{t:'An Awkward Question',p:[
+["Her supervisor, Professor Halloran, had founded the station and written the textbook that Ines had studied as an undergraduate. He rarely raised his voice; he rarely needed to.",'她的指導教授 Halloran 創立了這個研究站，也寫了 Ines 大學時讀的教科書。他很少提高音量，因為很少需要。'],
+["When she described the pulse over dinner, he listened without interrupting. \"Equipment noise,\" he said finally. \"The early recorders were notoriously unreliable.\"",'晚餐時她描述了這個脈衝，他聽完沒有打斷。「是設備雜音，」他最後說，「早期的錄音機是出了名的不可靠。」'],
+["It was a plausible explanation, and she was inclined to accept it. Yet she noticed that he had stopped eating.",'這個解釋說得通，她也傾向接受。但她注意到他已經停下刀叉。'],
+["Later, in the archive, she found that the recordings from April to June of that year had been removed. The label on the empty box was in Halloran's handwriting.",'後來她在檔案室發現，那一年四月到六月的錄音都被拿走了。空盒子上的標籤是 Halloran 的筆跡。']],
+q:[['How does Halloran explain the pulse?',['As a fault in old equipment','As the sound of distant ships','As an error made by Ines'],'第二段：Equipment noise. The early recorders were notoriously unreliable.'],['What makes Ines suspicious?',['Some recordings have been removed','The professor shouts at her','Her own files have been deleted'],'第四段：四月到六月的錄音不見了，標籤是教授的筆跡。']],g:'Halloran may be hiding the recordings because …'},
+{t:'Ruling Things Out',p:[
+["Ines had been trained to distrust her own excitement. Before asking whether the signal was interesting, she had to establish that it was real.",'Ines 受過的訓練讓她不輕信自己的興奮。在問這個訊號有沒有意思之前，她必須先確定它是真的。'],
+["If the pulse had been produced by a faulty recorder, it should appear on that machine alone. She therefore compared tapes from three separate hydrophones, kilometers apart.",'如果脈衝來自故障的錄音機，就應該只出現在那一台上。於是她比對了三支相隔數公里的水下麥克風錄到的帶子。'],
+["The pulse was present on all three. Moreover, it reached each device at a slightly different moment, just as a sound travelling through water would.",'三支都錄到了脈衝，而且抵達每支麥克風的時間略有不同，正如聲音在水中傳播時會有的情形。'],
+["From those delays she could calculate a position. She drew three circles on the chart, and they intersected at a point nineteen kilometers to the north, where the sea was four hundred meters deep.",'從這些時間差，她可以算出位置。她在海圖上畫了三個圓，交會在北方十九公里處，那裡水深四百公尺。']],
+q:[['Why does Ines compare three hydrophones?',['To test whether one recorder was faulty','To find the clearest version for a public talk','To measure how deep the sea is'],'第二段：如果是錄音機故障，脈衝只會出現在那一台上。'],['What do the small time differences allow her to do?',['Work out where the sound came from','Prove that the tapes were edited','Estimate the exact age of the recorder'],'第四段：From those delays she could calculate a position.']],g:'At that point on the chart, there might be …'},
+{t:'The Technician',p:[
+["The only person who had worked at the station longer than Halloran was Tobias, the technician, who maintained the generators and said little.",'在研究站待得比 Halloran 更久的，只有負責維護發電機、話不多的技師 Tobias。'],
+["Ines showed him the chart. He studied it for so long that she began to wonder whether he had understood the question.",'Ines 把海圖拿給他看。他看了很久，久到她開始懷疑他有沒有聽懂問題。'],
+["\"We lowered an instrument there in the winter of '97,\" he said at last. \"It measured currents and sent out a pulse so that we could find it again. In April, the cable snapped.\"",'「九七年冬天，我們在那裡放下一具儀器，」他終於說，「它測量洋流，並且發出脈衝，讓我們能再找到它。四月時，纜繩斷了。」'],
+["\"So the professor was simply embarrassed about losing it?\" Ines asked. Tobias wiped the oil from his hands. \"Ask him what was powering it,\" he said.",'「所以教授只是因為弄丟儀器而難為情？」Ines 問。Tobias 擦掉手上的油：「你去問他，那東西是用什麼供電的。」']],
+q:[['What was the instrument designed to do?',['Measure ocean currents','Record whale calls','Break up the ice'],'第三段：It measured currents.'],['What does Tobias imply?',['The power source is the real issue','The instrument was never lost','Ines has misread the chart'],'第四段：Ask him what was powering it，暗示問題在供電方式。']],g:'The instrument may have been powered by …'},
+{t:'Strontium',p:[
+["The answer was in a shipping invoice from 1997, misfiled among receipts for diesel. The instrument had carried a small generator fuelled by strontium-90.",'答案在一張 1997 年的貨運單據裡，被誤歸在柴油收據中。那具儀器帶著一個以鍶九十為燃料的小型發電機。'],
+["Such devices were once used in remote lighthouses and weather stations, because they could run for decades without maintenance. They were also radioactive.",'這類裝置曾用在偏遠的燈塔和氣象站，因為可以運轉數十年而不需維護。它們也有放射性。'],
+["As long as the casing remained intact, the risk was minimal. But metal corrodes in salt water, and the casing had been designed to last twenty-five years.",'只要外殼完好，風險就很低。但是金屬在鹽水中會腐蝕，而外殼的設計壽命是二十五年。'],
+["Ines did the subtraction twice, hoping she had made a mistake. She had not. The island's fishing grounds lay directly downstream.",'Ines 把減法算了兩次，希望是自己算錯。她沒有算錯。而島上的漁場就在洋流的正下游。']],
+q:[['Why were these generators once popular?',['They needed no maintenance for years','They were cheap to replace','They were safe if they broke'],'第二段：they could run for decades without maintenance.'],['Why is Ines alarmed by her calculation?',['The casing may be past its lifetime','The fishing boats might hit it','The signal has become louder'],'第三、四段：外殼設計壽命二十五年，已經超過了。']],g:'Ines should tell … first, because …'},
+{t:'The Confrontation',p:[
+["She found Halloran in the radio room and placed the invoice on the desk between them. He did not pretend to be surprised.",'她在無線電室找到 Halloran，把單據放在兩人之間的桌上。他沒有假裝驚訝。'],
+["\"We searched for five weeks,\" he said. \"Had I reported it, the station would have been shut down, and with it the only long-term record of this ocean. I judged that the greater loss.\"",'「我們找了五個星期，」他說，「如果我呈報，研究站就會關閉，這片海洋唯一的長期紀錄也會跟著中斷。我判斷那是更大的損失。」'],
+["\"You judged,\" said Ines. \"But the people who eat the fish were never asked.\" It was the first time she had contradicted him.",'「是你判斷的，」Ines 說，「但是吃那些魚的人從來沒有被問過。」這是她第一次反駁他。'],
+["He turned toward the window. \"Your thesis depends on this station,\" he said quietly. Whether it was a threat or merely an observation, she could not tell.",'他轉向窗戶。「你的論文要靠這個研究站。」他輕聲說。她分不出這是威脅，還是單純陳述事實。']],
+q:[['How does Halloran justify his silence?',['Reporting it would have ended the research','Nobody had asked him about it','He believed the device had already been recovered'],'第二段：呈報會讓研究站關閉，長期紀錄也會中斷。'],["What is Ines's main objection?",['Those at risk were not consulted','The search was too expensive','Her thesis would be delayed'],'第三段：the people who eat the fish were never asked.']],g:'If I were Ines, I would …'},
+{t:'Evidence First',p:[
+["Ines did not sleep. An accusation without data would cause panic and perhaps achieve nothing. What she needed was a measurement.",'Ines 整夜沒睡。沒有數據的指控只會造成恐慌，也許什麼都改變不了。她需要的是測量結果。'],
+["At dawn she and Tobias took the small boat north. They collected water at three depths, sediment from the sea floor, and, from a surprised fisherman, two cod.",'天一亮，她和 Tobias 駕小船往北。他們採集了三個深度的海水、海底的沉積物，還向一位一臉訝異的漁夫要了兩條鱈魚。'],
+["She labelled every sample twice and divided each in half. One set would go to the national laboratory, the other to a university that had no connection with Halloran.",'她把每個樣本標示兩次，並且各分成兩半。一份送到國家實驗室，另一份送到和 Halloran 沒有關係的大學。'],
+["\"You don't trust the laboratory?\" asked Tobias. \"I do,\" she said. \"But if I'm wrong, I want to be wrong in a way that nobody can argue with.\"",'「你不信任實驗室？」Tobias 問。「我信任，」她說，「但如果我錯了，我希望錯得讓人無從爭辯。」']],
+q:[['Why does Ines collect samples before speaking out?',['A claim without data would achieve little','The law requires samples from three depths','Tobias refuses to support her'],'第一段：An accusation without data would cause panic and perhaps achieve nothing.'],['Why does she send the samples to two places?',['To make the results hard to dispute','To get an answer more cheaply','To hide them from the fisherman'],'第四段：希望結果讓人無從爭辯。']],g:'I expect the results will show …'},
+{t:'Waiting',p:[
+["The results would take sixteen days. In the meantime, Ines wrote everything down: dates, positions, and who had said what.",'結果要等十六天。在這段時間裡，Ines 把所有事情寫下來：日期、位置，還有誰說過什麼。'],
+["Halloran continued to eat at the same table. Neither of them mentioned the subject, and the silence grew heavier than any argument.",'Halloran 還是在同一張桌子吃飯。兩人都沒有提起這件事，沉默比任何爭執都沉重。'],
+["On the twelfth day he put a cardboard box outside her door. It contained the missing tapes, the original search logs, and a letter addressed to the ministry.",'第十二天，他在她門口放了一個紙箱，裡面有失蹤的帶子、當年的搜尋日誌，還有一封寫給主管部會的信。'],
+["The letter was signed and dated. He had written it, she realized, twenty-eight years ago, and had never sent it.",'信上有簽名和日期。她發現，那是他二十八年前寫的，一直沒有寄出。']],
+q:[['What does Ines do while she waits?',['She keeps a careful record','She argues with Halloran daily','She repairs the missing tapes'],'第一段：Ines wrote everything down.'],['What does the old letter suggest about Halloran?',['He had once intended to report the loss','He had blamed the technician for the accident','He had already informed the ministry'],'第四段：信寫好了、簽了名，但一直沒有寄出。']],g:'Halloran gave her the box because …'},
+{t:'The Numbers',p:[
+["Both laboratories replied on the same afternoon. The water was clean. The fish were clean. In the sediment, however, there was a trace of strontium, slightly above the natural level.",'兩間實驗室在同一個下午回覆。海水是乾淨的，魚也是乾淨的。但沉積物裡有微量的鍶，略高於自然值。'],
+["It was not a disaster. It was the beginning of one: the casing had started to leak, and it was not too late to act.",'這還不是災難，而是災難的開端：外殼開始滲漏，但現在行動還來得及。'],
+["Ines attached the figures to Halloran's letter and wrote a single page of her own. She made no accusations. She described what was known, what was uncertain, and what ought to be done first.",'Ines 把數據附在 Halloran 的信後面，自己也寫了一頁。她沒有指控任何人，只說明已知的事、不確定的事，以及應該先做什麼。'],
+["Before she pressed \"send,\" she walked down to the harbor and read it aloud to the fishermen. They deserved, she felt, to hear it first.",'按下「傳送」之前，她走到港口，把內容唸給漁民聽。她覺得他們有權利第一個知道。']],
+q:[['What did the tests reveal?',['A small leak had begun','The fish were unsafe to eat','The device was still intact'],'第二段：the casing had started to leak.'],["Which best describes Ines's report?",['Factual and measured','Emotional and angry','Brief but misleading'],'第三段：只說明已知、不確定和應該先做的事，沒有指控。']],g:'The fishermen probably felt …'},
+{t:'Ninety-One Seconds',p:[
+["A recovery ship arrived in August. It took four attempts to lift the instrument, which emerged covered in shells, looking less like a danger than like something that had simply been forgotten.",'八月，一艘打撈船抵達。試了四次才把儀器吊起來，上面長滿貝殼，看起來不像危險物品，倒像只是被遺忘的東西。'],
+["Halloran resigned that autumn. The station, contrary to what he had always feared, stayed open. Its funding now included a line for monitoring the sea floor.",'那年秋天，Halloran 辭職了。和他一直擔心的相反，研究站沒有關閉，經費裡還多了一項海底監測。'],
+["In the final chapter of her thesis, Ines thanked him. Without his records, she wrote, she could not have found the signal; without his silence, she would not have needed to.",'在論文的最後一章，Ines 向他致謝。她寫道，沒有他的紀錄，她不可能找到訊號；如果不是他的沉默，她也不需要去找。'],
+["On her last evening she listened to the live hydrophone. Ice, a ship, a whale. She waited for ninety-one seconds, and then for ninety-one more, and heard nothing at all.",'最後一個晚上，她聽著即時的水下聲音。冰、一艘船、一隻鯨魚。她等了九十一秒，再等九十一秒，什麼也沒有聽到。']],
+q:[['What happened to the station?',['It remained open with a new duty','It was closed as Halloran had feared','It was moved to another island'],'第二段：contrary to what he had always feared, stayed open.'],['Why is the silence at the end significant?',['The instrument is no longer there','The hydrophone has finally stopped working','The whales have left the area'],'最後一段：儀器已經打撈上來，九十一秒的脈衝不再出現。']],g:'What Halloran should have done is …'}]}];
 
 /* 能力清單：[程度, 能力, 情境任務, 至少幾個字, 參考說法, 中文, 相關練習, 練習名稱] */
 const CANDO=[
