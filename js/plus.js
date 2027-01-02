@@ -17,6 +17,8 @@ const Resume=(()=>{const K='english-notebook-resume',DAYS=7;
     if(t==='q'){const o=QOF.get(a[0]);if(!o)return null;const s=Object.values(SETS).find(x=>x.k===o.t);return a[1]&&s?s.item(o.q,true):wrongItem(a[0])}
     if(t==='m'){const m=S.mine[mineAt(String(a[0]))];return m?mItem(m):null}
     if(t==='s'){const x=T[a[0]]&&DB.X.find(x=>x[0]===a[1]);return x?sentItem(a[0],x):null}
+    if(t==='e'){const x=S.sent[sentAt(String(a[0]))];return x?sItem(x):null}
+    if(t==='k')return ASK[a[0]]?.q[a[1]]?qkItem(a[0],a[1]):null;
     if(t==='p')return PHRASES[a[0]]?.[1][a[1]]?phraseItem(a[0],a[1]):null;
     if(t==='o')return ROLEPLAYS[a[0]]?.r[a[1]]?roleItem(a[0],a[1]):null;
     if(t==='b')return PAIRS.some(p=>p.includes(a[0])&&p.includes(a[1]))?pairItem(a[0],a[1]):null;
@@ -77,14 +79,16 @@ function findAll(q){q=q.trim().toLowerCase().replace(/’/g,"'");const zh=/[^\x0
   else{const ex=find(q);w=[...new Set([...(ex!==undefined?[ex]:[]),...DB.W.flatMap((x,i)=>x[0].toLowerCase().startsWith(q)?[i]:[])])]}
   put('單字',w.map(i=>({w:i})));
   put('我的單字本',S.mine.filter(m=>has(m[0],m[1],m[2])).map(m=>link('#/my',m[0],m[1])));
+  put('整句複習',S.sent.filter(x=>has(x[0],x[1])).map(x=>link('#/sent',x[0],x[1])));
   for(const k of ['collo','phrasal','syn'])put(SETS[k].n,SETS[k].A.flatMap((g,i)=>g.c.filter(c=>k==='syn'?has(c[0],c[1],c[2]):has(c[0],c[1])).map(c=>link(`#/${k}/${i}`,k==='syn'?c[0]+' ＝ '+c[1]:c[0],k==='syn'?c[2]:c[1]))));
   put(SETS.family.n,FAMILY.flatMap((g,i)=>g.c.flatMap((c,j)=>{const F=g.q[2*j][7];return F.some(f=>has(f[0],f[2]))?[link('#/family/'+i,F.map(f=>f[0]).join('、'),F[0][2])]:[]})));
   put(SETS.link.n,LINKS.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[4])).map(c=>link('#/listen/link/'+i,c[0],c[1]+'，聽起來像 '+c[4]))));
+  put(SETS.rescue.n,RESCUE.flatMap((g,i)=>g.q.filter(q=>has(q[4],q[5],q[0].replace('___',q[1][0]),q[3])).map(q=>link('#/speak/rescue/'+i,q[0].replace('___',q[1][0]),q[3]))));
   put(SETS.conf.n,CONF.flatMap((g,i)=>g.c.filter(c=>has(c[0],c[1],c[2],c[3])).map(c=>link('#/conf/'+i,c[0]+' / '+c[2],c[1]+' / '+c[3]))));
   put(SETS.err.n,ERR.flatMap((g,i)=>g.c.flatMap((c,j)=>{const full=g.q[j][0].replace('___',c[2]);return has(c[0],full,c[1].replace(/[{}]/g,''))?[link('#/err/'+i,full,c[0])]:[]})));
   put(SETS.irreg.n,IRREG.flatMap((g,i)=>g.v.filter(v=>has(v[0],v[1],v[2],v[3])).map(v=>link('#/irreg/'+i,v.slice(0,3).join('、'),v[3]))));
   put('文法',GRAMMAR.flatMap((g,i)=>{const hit=has(g.t)?'':[...g.p,...g.x.flat()].find(x=>has(x));return hit===undefined?[]:[{h:'#/grammar/'+i,z:g.t,b:hit||LEVELS[g.l].n}]}));
-  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...LECTURES.flatMap((d,i)=>has(d.t,d.z,...d.p.flat())?[{h:'#/listen/lecture/'+i,z:d.z,b:'學術講座'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[])]);
+  put('文章與對話',[...READINGS.flatMap((r,i)=>has(r.t,...r.b)?[link('#/read/'+i,r.t,r.k)]:[]),...DIALOGS.flatMap((d,i)=>has(d.t,...d.d.flatMap(x=>[x[1],x[2]]))?[{h:'#/listen/dialog/'+i,z:d.t,b:'聽力對話'}]:[]),...LECTURES.flatMap((d,i)=>has(d.t,d.z,...d.p.flat())?[{h:'#/listen/lecture/'+i,z:d.z,b:'學術講座'}]:[]),...CHOICE.flatMap((c,i)=>has(c.t,c.s,...Object.values(c.n).flatMap(n=>n.end?[]:[n.p[0],n.p[1]]))?[{h:'#/speak/choose/'+i,z:c.t,b:'選擇對話'}]:[]),...ASK.flatMap((g,i)=>has(g.t,g.d,...g.q.flatMap(q=>[q[0],q[1]]))?[{h:'#/ask/'+i,z:g.t,b:'問答批改'}]:[])]);
   put('例句',DB.X.filter(x=>zh?x[1].includes(q):re.test(x[0].toLowerCase())).sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length).slice(0,60).map(x=>({s:x})));
   return G}
 function findPage(a){let q0='';try{q0=decodeURIComponent(a||'').slice(0,60)}catch(e){}

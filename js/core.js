@@ -14,7 +14,7 @@ const LEVELS=[null,
 const KEY='english-notebook-v1';
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 /* id：這台裝置的隨機代號；log：這台的練習量；peers：其他裝置的練習量。分開記錄，重複同步才不會多算 */
-const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},mine:[],place:[],draft:{}});
+const blank=()=>({v:1,id:newId(),set:{level:0,rate:.9,voice:'',daily:10,goal:0,remind:'2000',theme:'auto',size:1,accent:'auto',ask:0},w:{},done:{},log:{},peers:{},mock:[],wrong:{},stat:{},mine:[],sent:[],fast:[],place:[],draft:{}});
 /* 舊版進度沒有代號，用最早的練習內容算出固定代號，匯入到別台後仍認得是同一份 */
 function legacyId(log){const d=Object.entries(log||{}).filter(([,l])=>l?.a>0).slice(0,3);if(!d.length)return newId();let h=2166136261,g=5381;for(const c of JSON.stringify(d.map(([k,l])=>[k,l.a,l.c]))){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=(Math.imul(g,33)+c.charCodeAt(0))>>>0}return (h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0'))}
 let S=blank();
@@ -37,6 +37,7 @@ function streak(){let d=today(),n=0;if(!dayAll(d).a)d--;while(dayAll(d).a){n++;d
 
 /* ---------- 自訂單字本：[單字, 中文, 例句, 等級 1-7, 下次日期, 答對, 答錯]，複習間隔和字庫的單字相同 ---------- */
 const MWORD=/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .,'’\/-]{0,59}$/,MMAX=1000;
+const SENT=/^(?=[\x20-\x7e’‘“”éèêàçñïöü–—€£]{4,300}$)(?=.*[A-Za-z]{2}).* /,SMAX=1000,FMAX=300; // 整句複習的句子：英文字元，至少兩個字
 const oneLine=(s,n)=>String(s).replace(/[\u0000-\u001f\u007f\s]+/g,' ').trim().slice(0,n);
 const mineAt=w=>S.mine.findIndex(m=>m[0].toLowerCase()===w.toLowerCase());
 const mineDue=()=>{const t=today();return S.mine.filter(m=>m[4]<=t).sort((a,b)=>a[4]-b[4])};
@@ -52,14 +53,16 @@ function cleanProgress(o){
   const r=blank(),s=obj(o.set)||{},N=1e6,D=99999;
   if(int(s.level,0,5))r.set.level=s.level;if([5,10,15,20].includes(s.daily))r.set.daily=s.daily;if([5,10,15,20,30,50].includes(s.goal))r.set.goal=s.goal;if(typeof s.remind==='string'&&/^(0[6-9]|1\d|2[0-3])[03]0$/.test(s.remind))r.set.remind=s.remind;if(['auto','light','dark'].includes(s.theme))r.set.theme=s.theme;if([1,2,3].includes(s.size))r.set.size=s.size;if(s.accent==='mix'||Object.hasOwn(ACC,s.accent))r.set.accent=s.accent;if([.7,.8,.9,1,1.15].includes(s.rate))r.set.rate=s.rate;if(typeof s.voice==='string'&&s.voice.length<=100)r.set.voice=s.voice;
   each(o.w,20000,(k,v)=>{if(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .'’\/-]{0,40}$/.test(k)&&Array.isArray(v)&&v.length===4&&int(v[0],0,7)&&int(v[1],0,D)&&int(v[2],0,N)&&int(v[3],0,N))r.w[k]=[...v]});
-  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zL]\d{1,4})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
+  each(o.done,2000,(k,v)=>{if(/^(mock|_|[a-zLRA]\d{1,4})$/.test(k)&&obj(v)&&int(v.s,0,100)&&int(v.t,0,D))r.done[k]={s:v.s,t:v.t}});
   const log=x=>{const g={};each(x,20000,(d,l)=>{if(!/^\d{4,5}$/.test(d)||!obj(l)||!int(l.a,0,N)||!int(l.c,0,l.a))return;const e=g[d]={a:l.a,c:l.c,k:{}};each(l.k,40,(k,n)=>{if(/^[a-z]{1,12}!?$/.test(k)&&int(n,0,N))e.k[k]=n})});return g};
   r.log=log(o.log);r.id=/^[0-9a-f]{16}$/.test(o.id)?o.id:legacyId(r.log);
   each(o.peers,60,(k,v)=>{if(/^[0-9a-f]{16}$/.test(k))r.peers[k]=log(v)});
   if(Array.isArray(o.mock))r.mock=o.mock.filter(m=>obj(m)&&int(m.t,0,1e14)&&int(m.l,0,100)&&int(m.r,0,100)&&int(m.a,0,100)).slice(-200).map(({t,l,r,a})=>({t,l,r,a}));
-  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjnquL]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
-  each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-zL])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
+  each(o.wrong,2000,(k,v)=>{if(/^([glrckhsixbefjnquLR]\d{1,3}\.\d{1,2}|[pa]\d{1,3})$/.test(k)&&Array.isArray(v)&&v.length===3&&int(v[0],0,3)&&int(v[1],0,D)&&int(v[2],1,N))r.wrong[k]=[...v]});
+  each(o.stat,200,(k,v)=>{if(/^(g\d{1,3}|[tv][a-zLR])$/.test(k)&&typeof v==='string'&&/^[01]{1,20}$/.test(v))r.stat[k]=v});
   if(Array.isArray(o.mine))for(const m of o.mine.slice(0,MMAX)){if(!Array.isArray(m)||m.length!==7||typeof m[0]!=='string'||!MWORD.test(m[0])||typeof m[1]!=='string'||!m[1].trim()||typeof m[2]!=='string'||!int(m[3],1,7)||!int(m[4],0,D)||!int(m[5],0,N)||!int(m[6],0,N)||r.mine.some(x=>x[0].toLowerCase()===m[0].toLowerCase()))continue;r.mine.push([m[0],oneLine(m[1],200),oneLine(m[2],300),...m.slice(3)])}
+  if(Array.isArray(o.sent))for(const x of o.sent.slice(0,SMAX)){if(!Array.isArray(x)||x.length!==7||typeof x[0]!=='string'||!SENT.test(x[0])||typeof x[1]!=='string'||!x[1].trim()||!/^[zf]$/.test(x[2])||!int(x[3],1,7)||!int(x[4],0,D)||!int(x[5],0,N)||!int(x[6],0,N)||r.sent.some(y=>y[0]===x[0]))continue;r.sent.push([x[0],oneLine(x[1],300),...x.slice(2)])}
+  if(Array.isArray(o.fast))r.fast=o.fast.filter(x=>Array.isArray(x)&&x.length===4&&int(x[0],1,D)&&int(x[1],0,600)&&int(x[2],0,999)&&int(x[3],1,5)).slice(-FMAX).map(x=>[...x]);
   if(int(s.ask,0,D))r.set.ask=s.ask;
   if(Array.isArray(o.place))r.place=o.place.filter(x=>obj(x)&&int(x.t,1,D)&&int(x.l,1,5)&&Array.isArray(x.h)&&x.h.length>0&&x.h.length<6&&x.h.every(n=>int(n,0,9))).slice(-60).map(({t,l,h})=>({t,l,h:[...h]}));
   each(o.draft,50,(k,v)=>{if(/^w\d{1,4}$/.test(k)&&typeof v==='string')r.draft[k]=v.slice(0,20000)});
@@ -96,7 +99,7 @@ function clozeLine(p,j){let t=p.b.find(x=>x.includes(`[${j+1}]`));p.q.forEach((q
 PART6.forEach((p,i)=>{p.q=p.q.map(([o,w,g],j)=>g==='S'?[`哪一句最適合放在第 ${j+1} 格？`,o,w,null]:[clozeLine(p,j),o,w,g]);p.q.forEach((q,j)=>regQ(`c${i}.${j}`,q,{t:'c',i,j,n:p.t,h:'#/cloze/'+i}))});
 /* 搭配詞與片語動詞：整理成 [挖空的例句, 選項, 解說, 例句中文, 詞組, 中文, 其他也算對的答案] */
 const gapSet=(A,k,h)=>A.forEach((g,i)=>{g.q=g.c.map(([p,z,s,sz,d,n,alt],j)=>{const q=[s.replace(/\{.+?\}/,'___'),[s.match(/\{(.+?)\}/)[1],...d],`${p}：${z}。${n||''}`,sz,p,z,alt||[]];regQ(`${k}${i}.${j}`,q,{t:k,i,j,n:g.t,h:h+i});return q})});
-gapSet(COLLO,'k','#/collo/');gapSet(PHRV,'h','#/phrasal/');
+gapSet(COLLO,'k','#/collo/');gapSet(PHRV,'h','#/phrasal/');gapSet(RESCUE,'R','#/speak/rescue/');
 /* 同義字：[例句, 選項, 解說, 例句中文, 原字, 中文, [原字前, 原字, 原字後]] */
 SYN.forEach((g,i)=>{g.q=g.c.map(([w,y,z,s,sz,d],j)=>{const m=s.match(/^(.*)\{(.+?)\}(.*)$/).slice(1),q=[m.join(''),[y,...d],`${w} ＝ ${y}：${z}。`,sz,w,z,m];regQ(`s${i}.${j}`,q,{t:'s',i,j,n:g.t,h:'#/syn/'+i});return q})});
 /* 不規則動詞：每個字考過去式（偶數）和過去分詞（奇數），錯誤選項用常見的錯誤變化 */
@@ -205,10 +208,11 @@ const zhVoice=()=>speechSynthesis.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang))
 /* 依序播放一段，zh=true 時用中文語音；沒有中文語音就停留片刻 */
 function sayOne(t,zh,rate=1){return new Promise(res=>{const tk=sayToken,v=zh?zhVoice():voice(0,accFor(t));if(!window.speechSynthesis||(zh&&!v)||(!zh&&noVoice()))return setTimeout(res,1200);const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=v?.lang||(zh?'zh-TW':'en-US');u.rate=zh?1:S.set.rate*rate;let ok=false;const end=()=>{if(!ok){ok=true;res(tk===sayToken)}};u.onend=end;u.onerror=end;window.__u=u;speechSynthesis.speak(u);setTimeout(end,3000+t.length*(zh?450:160)/rate)})}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const srErr=k=>({'not-allowed':'麥克風沒有開啟權限。請到瀏覽器的網站設定，允許使用麥克風。','service-not-allowed':''+(IOS?'這裡無法使用語音辨識。請到 iPhone 設定開啟「聽寫」，或改用 Safari 開啟網頁。':'這個瀏覽器不允許語音辨識，請改用 Chrome。'),'network':'語音辨識需要網路連線。你仍可使用錄音，自己比對。','no-speech':'沒有聽到聲音，靠近麥克風再說一次。','audio-capture':'找不到麥克風。'})[k]||'語音辨識沒有成功，請再試一次。';
 /* 回傳 {stop}；cb({text}|{error}) */
 function listen(cb){const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;r.continuous=false;let got=false;
   r.onresult=e=>{got=true;cb({alts:[...e.results[0]].map(a=>a.transcript)})};
-  r.onerror=e=>{if(got)return;got=true;cb({error:({'not-allowed':'麥克風沒有開啟權限。請到瀏覽器的網站設定，允許使用麥克風。','service-not-allowed':''+(IOS?'這裡無法使用語音辨識。請到 iPhone 設定開啟「聽寫」，或改用 Safari 開啟網頁。':'這個瀏覽器不允許語音辨識，請改用 Chrome。'),'network':'語音辨識需要網路連線。你仍可使用錄音，自己比對。','no-speech':'沒有聽到聲音，靠近麥克風再說一次。','audio-capture':'找不到麥克風。'})[e.error]||'語音辨識沒有成功，請再試一次。'})};
+  r.onerror=e=>{if(got)return;got=true;cb({error:srErr(e.error)})};
   r.onend=()=>{if(!got){got=true;cb({error:'沒有聽清楚，請再說一次。'})}};
   try{r.start()}catch(e){cb({error:'語音辨識無法啟動，請再試一次。'})}return{stop:()=>{try{r.stop()}catch(e){}},abort:()=>{got=true;try{r.abort()}catch(e){}}}}
 
